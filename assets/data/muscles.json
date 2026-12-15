@@ -1,0 +1,238 @@
+[
+ {
+  "key": "deltoids",
+  "zh": "三角肌",
+  "en": "Deltoids",
+  "view": "both",
+  "synonyms": [
+   "delts",
+   "shoulders",
+   "deltoids",
+   "rear deltoids",
+   "shoulder"
+  ]
+ },
+ {
+  "key": "pectorals",
+  "zh": "胸大肌",
+  "en": "Pectorals",
+  "view": "ant",
+  "synonyms": [
+   "pectorals",
+   "chest",
+   "upper chest",
+   "pectoralis major",
+   "pectoralis minor"
+  ]
+ },
+ {
+  "key": "biceps",
+  "zh": "肱二头肌",
+  "en": "Biceps",
+  "view": "ant",
+  "synonyms": [
+   "biceps",
+   "biceps brachii"
+  ]
+ },
+ {
+  "key": "triceps",
+  "zh": "肱三头肌",
+  "en": "Triceps",
+  "view": "post",
+  "synonyms": [
+   "triceps",
+   "triceps brachii"
+  ]
+ },
+ {
+  "key": "forearms",
+  "zh": "前臂肌群",
+  "en": "Forearms",
+  "view": "ant",
+  "synonyms": [
+   "forearms",
+   "forearm",
+   "wrists",
+   "wrist flexors",
+   "wrist extensors",
+   "grip muscles",
+   "hands",
+   "brachialis"
+  ]
+ },
+ {
+  "key": "abs",
+  "zh": "腹直肌",
+  "en": "Rectus Abdominis",
+  "view": "ant",
+  "synonyms": [
+   "abs",
+   "abdominals",
+   "core",
+   "lower abs",
+   "obliques",
+   "oblique"
+  ]
+ },
+ {
+  "key": "obliques",
+  "zh": "腹斜肌",
+  "en": "Obliques",
+  "view": "ant",
+  "synonyms": [
+   "obliques",
+   "oblique",
+   "core"
+  ]
+ },
+ {
+  "key": "lats",
+  "zh": "背阔肌",
+  "en": "Latissimus Dorsi",
+  "view": "post",
+  "synonyms": [
+   "lats",
+   "latissimus dorsi",
+   "latissimus"
+  ]
+ },
+ {
+  "key": "traps",
+  "zh": "斜方肌",
+  "en": "Trapezius",
+  "view": "post",
+  "synonyms": [
+   "traps",
+   "trapezius",
+   "levator scapulae"
+  ]
+ },
+ {
+  "key": "rhomboids",
+  "zh": "菱形肌",
+  "en": "Rhomboids",
+  "view": "post",
+  "synonyms": [
+   "rhomboids"
+  ]
+ },
+ {
+  "key": "upper_back",
+  "zh": "上背部",
+  "en": "Upper Back",
+  "view": "post",
+  "synonyms": [
+   "upper back",
+   "back",
+   "lower back",
+   "spine",
+   "erector spinae"
+  ]
+ },
+ {
+  "key": "glutes",
+  "zh": "臀大肌",
+  "en": "Glutes",
+  "view": "post",
+  "synonyms": [
+   "glutes",
+   "gluteus maximus",
+   "glutes "
+  ]
+ },
+ {
+  "key": "hamstrings",
+  "zh": "腘绳肌",
+  "en": "Hamstrings",
+  "view": "post",
+  "synonyms": [
+   "hamstrings",
+   "hamstring",
+   "biceps femoris"
+  ]
+ },
+ {
+  "key": "quads",
+  "zh": "股四头肌",
+  "en": "Quadriceps",
+  "view": "ant",
+  "synonyms": [
+   "quads",
+   "quadriceps",
+   "quadriceps "
+  ]
+ },
+ {
+  "key": "adductors",
+  "zh": "内收肌",
+  "en": "Adductors",
+  "view": "ant",
+  "synonyms": [
+   "adductors",
+   "adductor"
+  ]
+ },
+ {
+  "key": "abductors",
+  "zh": "外展肌",
+  "en": "Abductors",
+  "view": "post",
+  "synonyms": [
+   "abductors",
+   "abductor",
+   "gluteus medius"
+  ]
+ },
+ {
+  "key": "calves",
+  "zh": "小腿三头肌",
+  "en": "Calf",
+  "view": "post",
+  "synonyms": [
+   "calves",
+   "calf",
+   "soleus",
+   "gastrocnemius"
+  ]
+ },
+ {
+  "key": "serratus",
+  "zh": "前锯肌",
+  "en": "Serratus Anterior",
+  "view": "ant",
+  "synonyms": [
+   "serratus anterior",
+   "serratus"
+  ]
+ },
+ {
+  "key": "hip_flexors",
+  "zh": "髋屈肌",
+  "en": "Hip Flexors",
+  "view": "ant",
+  "synonyms": [
+   "hip flexors",
+   "hip flexor",
+   "psoas"
+  ]
+ },
+ {
+  "key": "rotator_cuff",
+  "zh": "肩袖",
+  "en": "Rotator Cuff",
+  "view": "post",
+  "synonyms": [
+   "rotator cuff"
+  ]
+ },
+ {
+  "key": "sternocleidomastoid",
+  "zh": "胸锁乳突肌",
+  "en": "Sternocleidomastoid",
+  "view": "ant",
+  "synonyms": [
+   "sternocleidomastoid"
+  ]
+ }
+]

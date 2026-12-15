@@ -1,0 +1,21 @@
+# 依赖 / 构建产物
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+android/.robolectric-home/
+android/Stronger-*.apk
+android/app/src/main/assets/www/
+
+# 本机敏感文件（签名密钥、SDK 路径）
+android/keystore/
+android/keystore.properties
+android/local.properties
+
+# 运行时数据（训练记录只在本机，不进版本库）
+assets/data/state.json
+
+# 测试产物
+.e2e/
+tmp/
+*.log

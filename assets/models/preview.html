@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模型预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f131a;overflow:hidden;font:13px system-ui,sans-serif;color:#cfd6e2}
+  canvas{display:block}
+  #hud{position:fixed;left:12px;top:12px;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:8px;line-height:1.6}
+  button{background:#2a3342;color:#e7ecf5;border:1px solid #3d4757;border-radius:6px;padding:4px 10px;cursor:pointer;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <b>模型预览</b>：拖动旋转 · 滚轮缩放
+  <div id="stat">加载中…</div>
+  <div>
+    <button data-a="0">正面</button><button data-a="90">右侧</button>
+    <button data-a="180">背面</button><button data-a="270">左侧</button>
+  </div>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script>
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f131a);
+var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x5c6675, 1.0));
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+var key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(1.4,2.4,2.8); scene.add(key);
+var fill = new THREE.DirectionalLight(0xdbe6f7, 0.5); fill.position.set(-2,1,1); scene.add(fill);
+var rim  = new THREE.DirectionalLight(0xffffff, 0.7); rim.position.set(-0.5,1.5,-2.6); scene.add(rim);
+
+var root = new THREE.Group(); scene.add(root);
+var rot = {y:0, target:0, down:false, x:0, moved:false};
+
+fetch('body.bin').then(r=>r.arrayBuffer()).then(function(buf){
+  var dv = new DataView(buf);
+  var magic = String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3),dv.getUint8(4));
+  if (magic !== 'STRG1') throw new Error('bad magic '+magic);
+  var nV = dv.getUint32(8, true), nI = dv.getUint32(12, true);
+  var posOff = 16, idxOff = posOff + nV*12;
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, posOff, nV*3), 3));
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, idxOff, nI), 1));
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  var bb = geo.boundingBox;
+  document.getElementById('stat').textContent =
+    '顶点 ' + (nV/1000).toFixed(0) + 'k · 面 ' + (nI/3/1000).toFixed(0) + 'k · 高 ' +
+    (bb.max.y-bb.min.y).toFixed(2) + ' 宽 ' + (bb.max.x-bb.min.x).toFixed(2) +
+    ' 深 ' + (bb.max.z-bb.min.z).toFixed(2);
+
+  var mat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.85, metalness:0.0});
+  var mesh = new THREE.Mesh(geo, mat);
+  root.add(mesh);
+  root.position.y = -(bb.max.y-bb.min.y)/2;   // 让身体中心落在原点
+  fit(bb.max.y-bb.min.y, bb.max.x-bb.min.x);
+}).catch(function(e){ document.getElementById('stat').textContent = '加载失败: '+e.message; });
+
+var dist = 4.4;
+function fit(h, w){
+  var vFov = camera.fov*Math.PI/180;
+  var dV = (h*1.08/2)/Math.tan(vFov/2);
+  var hFov = 2*Math.atan(Math.tan(vFov/2) * camera.aspect);
+  var dH = (Math.max(w,0.6)*1.25/2)/Math.tan(hFov/2);
+  dist = Math.max(dV, dH);
+  camera.position.set(0,0,dist); camera.lookAt(0,0,0); camera.updateProjectionMatrix();
+}
+function resize(){
+  var w = innerWidth, h = innerHeight;
+  renderer.setSize(w,h,false); renderer.domElement.style.width=w+'px'; renderer.domElement.style.height=h+'px';
+  camera.aspect = w/h; fit(1.9, 0.9);
+}
+addEventListener('resize', resize); resize();
+
+renderer.domElement.addEventListener('pointerdown', e=>{rot.down=true;rot.moved=false;rot.x=e.clientX;});
+renderer.domElement.addEventListener('pointermove', e=>{
+  if(!rot.down) return;
+  var dx = e.clientX-rot.x; rot.x=e.clientX; if(Math.abs(dx)>2) rot.moved=true;
+  rot.target += dx*0.009;
+});
+addEventListener('pointerup', ()=> rot.down=false);
+addEventListener('wheel', e=>{ dist *= (1 + Math.sign(e.deltaY)*0.08); camera.position.z = dist; }, {passive:true});
+document.querySelectorAll('button[data-a]').forEach(b=>b.addEventListener('click', ()=> rot.target = (+b.dataset.a)*Math.PI/180));
+
+(function tick(){
+  rot.y += (rot.target-rot.y)*0.15;
+  root.rotation.y = rot.y;
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

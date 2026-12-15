@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1660" class="fig-svg">
+  <g class="figure">
+  <ellipse cx="590" cy="128" rx="68" ry="84" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/><path d="M556 206 L624 206 L628 272 L552 272 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+    <path d="M452 302 C 474 280 520 268 590 268 C 660 268 706 280 728 302 L 704 470 L 690 700 L 686 838 C 662 866 640 878 590 878 C 540 878 518 866 494 838 L 490 700 L 476 470 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="768" y1="322" x2="786" y2="600" stroke="#474c54" stroke-width="74" stroke-linecap="round"/>
+  <line x1="768" y1="322" x2="786" y2="600" stroke="#fcfdfe" stroke-width="66" stroke-linecap="round"/>
+  <line x1="786" y1="600" x2="802" y2="880" stroke="#474c54" stroke-width="62" stroke-linecap="round"/>
+  <line x1="786" y1="600" x2="802" y2="880" stroke="#fcfdfe" stroke-width="54" stroke-linecap="round"/>
+  <line x1="654" y1="860" x2="654" y2="1215" stroke="#474c54" stroke-width="140" stroke-linecap="round"/>
+  <line x1="654" y1="860" x2="654" y2="1215" stroke="#fcfdfe" stroke-width="132" stroke-linecap="round"/>
+  <line x1="654" y1="1215" x2="648" y2="1450" stroke="#474c54" stroke-width="104" stroke-linecap="round"/>
+  <line x1="654" y1="1215" x2="648" y2="1450" stroke="#fcfdfe" stroke-width="96" stroke-linecap="round"/>
+  <line x1="412" y1="322" x2="394" y2="600" stroke="#474c54" stroke-width="74" stroke-linecap="round"/>
+  <line x1="412" y1="322" x2="394" y2="600" stroke="#fcfdfe" stroke-width="66" stroke-linecap="round"/>
+  <line x1="394" y1="600" x2="378" y2="880" stroke="#474c54" stroke-width="62" stroke-linecap="round"/>
+  <line x1="394" y1="600" x2="378" y2="880" stroke="#fcfdfe" stroke-width="54" stroke-linecap="round"/>
+  <line x1="526" y1="860" x2="526" y2="1215" stroke="#474c54" stroke-width="140" stroke-linecap="round"/>
+  <line x1="526" y1="860" x2="526" y2="1215" stroke="#fcfdfe" stroke-width="132" stroke-linecap="round"/>
+  <line x1="526" y1="1215" x2="532" y2="1450" stroke="#474c54" stroke-width="104" stroke-linecap="round"/>
+  <line x1="526" y1="1215" x2="532" y2="1450" stroke="#fcfdfe" stroke-width="96" stroke-linecap="round"/>
+      <g class="ms" data-key="upper_back">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M520 556 L660 556 L652 648 L528 648 Z"/></g>
+    <line class="lead" x1="546" y1="596" x2="125" y2="560"/>
+    <circle class="dot" cx="546" cy="596" r="9"/>
+    <g class="lab">
+      <rect x="125" y="533" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="190" y="570" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">上背部</text>
+    </g>
+  </g>
+      <g class="ms" data-key="traps">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M590 258 C 550 330 512 404 492 462 L 590 566 L 688 462 C 668 404 630 330 590 258 Z"/></g>
+    <line class="lead" x1="590" y1="340" x2="1055" y2="258"/>
+    <circle class="dot" cx="590" cy="340" r="9"/>
+    <g class="lab">
+      <rect x="925" y="231" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="268" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">斜方肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="rhomboids">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M538 360 L574 360 L574 452 L538 452 Z"/><path d="M606 360 L642 360 L642 452 L606 452 Z"/></g>
+    <line class="lead" x1="626" y1="404" x2="1055" y2="378"/>
+    <circle class="dot" cx="626" cy="404" r="9"/>
+    <g class="lab">
+      <rect x="925" y="351" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="388" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">菱形肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="rotator_cuff">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M512 288 C 542 288 554 308 552 332 C 548 356 528 364 512 358 C 502 334 504 302 512 288 Z"/><path d="M 668.0 288.0 C 638.0 288.0 626.0 308.0 628.0 332.0 C 632.0 356.0 652.0 364.0 668.0 358.0 C 678.0 334.0 676.0 302.0 668.0 288.0 Z"/></g>
+    <line class="lead" x1="676" y1="366" x2="1040" y2="500"/>
+    <circle class="dot" cx="676" cy="366" r="9"/>
+    <g class="lab">
+      <rect x="940" y="473" width="100" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="510" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">肩袖</text>
+    </g>
+  </g>
+      <g class="ms" data-key="deltoids">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M452 276 C 420 282 392 306 386 344 C 380 384 396 420 424 430 C 446 424 458 400 460 368 C 462 330 458 296 452 276 Z"/><path d="M 728.0 276.0 C 760.0 282.0 788.0 306.0 794.0 344.0 C 800.0 384.0 784.0 420.0 756.0 430.0 C 734.0 424.0 722.0 400.0 720.0 368.0 C 718.0 330.0 722.0 296.0 728.0 276.0 Z"/></g>
+    <line class="lead" x1="404" y1="330" x2="125" y2="296"/>
+    <circle class="dot" cx="404" cy="330" r="9"/>
+    <g class="lab">
+      <rect x="125" y="269" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="190" y="306" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">三角肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="triceps">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M442 352 C 418 396 408 470 410 540 C 412 590 420 626 428 648 L 456 638 C 462 592 462 512 456 452 C 452 408 448 372 442 352 Z"/><path d="M 738.0 352.0 C 762.0 396.0 772.0 470.0 770.0 540.0 C 768.0 590.0 760.0 626.0 752.0 648.0 L 724.0 638.0 C 718.0 592.0 718.0 512.0 724.0 452.0 C 728.0 408.0 732.0 372.0 738.0 352.0 Z"/></g>
+    <line class="lead" x1="430" y1="480" x2="110" y2="420"/>
+    <circle class="dot" cx="430" cy="480" r="9"/>
+    <g class="lab">
+      <rect x="110" y="393" width="160" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="190" y="430" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">肱三头肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="forearms">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M428 654 C 410 704 402 772 404 832 C 406 868 412 890 420 902 L 446 892 C 452 858 456 802 454 742 C 452 694 444 668 428 654 Z"/><path d="M 752.0 654.0 C 770.0 704.0 778.0 772.0 776.0 832.0 C 774.0 868.0 768.0 890.0 760.0 902.0 L 734.0 892.0 C 728.0 858.0 724.0 802.0 726.0 742.0 C 728.0 694.0 736.0 668.0 752.0 654.0 Z"/></g>
+    <line class="lead" x1="428" y1="760" x2="110" y2="712"/>
+    <circle class="dot" cx="428" cy="760" r="9"/>
+    <g class="lab">
+      <rect x="110" y="685" width="160" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="190" y="722" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">前臂肌群</text>
+    </g>
+  </g>
+      <g class="ms" data-key="lats">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M496 470 C 530 496 550 546 554 610 L 558 690 L 512 668 C 488 620 484 536 496 470 Z"/><path d="M 684.0 470.0 C 650.0 496.0 630.0 546.0 626.0 610.0 L 622.0 690.0 L 668.0 668.0 C 692.0 620.0 696.0 536.0 684.0 470.0 Z"/></g>
+    <line class="lead" x1="668" y1="600" x2="1055" y2="660"/>
+    <circle class="dot" cx="668" cy="600" r="9"/>
+    <g class="lab">
+      <rect x="925" y="633" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="670" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">背阔肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="abductors">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M492 856 L534 872 L530 1010 L488 992 Z"/><path d="M 688.0 856.0 L 646.0 872.0 L 650.0 1010.0 L 692.0 992.0 Z"/></g>
+    <line class="lead" x1="486" y1="930" x2="125" y2="900"/>
+    <circle class="dot" cx="486" cy="930" r="9"/>
+    <g class="lab">
+      <rect x="125" y="873" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="190" y="910" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">外展肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="glutes">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M586 762 C 542 758 506 788 502 844 C 498 898 526 930 566 936 C 586 938 586 916 586 892 Z"/><path d="M 594.0 762.0 C 638.0 758.0 674.0 788.0 678.0 844.0 C 682.0 898.0 654.0 930.0 614.0 936.0 C 594.0 938.0 594.0 916.0 594.0 892.0 Z"/></g>
+    <line class="lead" x1="630" y1="860" x2="1055" y2="850"/>
+    <circle class="dot" cx="630" cy="860" r="9"/>
+    <g class="lab">
+      <rect x="925" y="823" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="860" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">臀大肌</text>
+    </g>
+  </g>
+      <g class="ms" data-key="hamstrings">
+    <g class="patch" fill="#fcfdfe" stroke="#474c54" stroke-width="4"
+       stroke-linejoin="round" stroke-linecap="round"><path d="M510 912 C 488 956 484 1030 490 1100 L 504 1212 L 560 1212 C 572 1130 572 1040 560 962 Z"/><path d="M 670.0 912.0 C 692.0 956.0 696.0 1030.0 690.0 1100.0 L 676.0 1212.0 L 620.0 1212.0 C 608.0 1130.0 608.0 1040.0 620.0 962.0 Z"/></g>
+    <line class="lead" x1="636" y1="1060" x2="1055" y2="1060"/>
+    <circle class="dot" cx="636" cy="1060" r="9"/>
+    <g class="lab">
+      <rect x="925" y="1033" width="130" height="54" rx="14"
+            fill="#ffffff" stroke="#d6dae1" stroke-width="1.5"/>
+      <text x="990" y="1070" text-anchor="middle" fill="#2f3339"
+            font-size="30" font-weight="600">腘绳肌</text>
+    </g>
+  </g>
+    <ellipse cx="653" cy="1230" rx="42" ry="17" fill="#eef0f4" stroke="#474c54" stroke-width="4"/>
+  <path d="M688 1244 C 662 1292 662 1342 666 1388 C 668 1416 674 1436 682 1450 L 750 1450 C 760 1424 764 1368 762 1308 C 760 1254 752 1238 742 1240 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  <path d="M682 1466 L762 1466 L770 1500 Q 772 1516 752 1516 L678 1516 Q 664 1512 666 1496 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  <ellipse cx="803" cy="922" rx="25" ry="42" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  <ellipse cx="527" cy="1230" rx="42" ry="17" fill="#eef0f4" stroke="#474c54" stroke-width="4"/>
+  <path d="M492 1244 C 518 1292 518 1342 514 1388 C 512 1416 506 1436 498 1450 L 430 1450 C 420 1424 416 1368 418 1308 C 420 1254 428 1238 438 1240 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  <path d="M498 1466 L418 1466 L410 1500 Q 408 1516 428 1516 L502 1516 Q 516 1512 514 1496 Z" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  <ellipse cx="377" cy="922" rx="25" ry="42" fill="#fcfdfe" stroke="#474c54" stroke-width="4"/>
+  </g>
+</svg>

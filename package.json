@@ -1,0 +1,21 @@
+{
+  "name": "stronger-local",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Stronger 肌肉动作库 · 纯本地离线健身计划与训练记录（零依赖本地服务器 + 安卓壳）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "serve": "node server.mjs",
+    "test": "node tools/test-all.mjs",
+    "test:quick": "node tools/test-all.mjs --quick",
+    "test:web": "node tools/e2e.mjs",
+    "test:security": "node tools/security-check.mjs",
+    "test:apk": "node tools/verify-apk.mjs",
+    "test:packaged": "node tools/verify-packaged-web.mjs",
+    "sync:android": "node tools/sync-web.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

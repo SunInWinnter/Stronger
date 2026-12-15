@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff4d4d'/%3E%3Ctext x='32' y='46' font-size='38' font-weight='700' font-family='system-ui,sans-serif' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<title>Stronger · 肌肉动作库</title>
+<link rel="stylesheet" href="assets/css/app.css?v=0.2.1">
+</head>
+<body>
+
+<nav class="rail" aria-label="主导航">
+  <button class="rail-btn active" data-page="train" type="button">
+    <span class="rail-ico">🏋️</span><span class="rail-txt">锻炼说明</span>
+  </button>
+  <button class="rail-btn" data-page="plan" type="button">
+    <span class="rail-ico">📋</span><span class="rail-txt">训练计划</span>
+  </button>
+  <button class="rail-btn" data-page="history" type="button">
+    <span class="rail-ico">📅</span><span class="rail-txt">运动历史</span>
+  </button>
+</nav>
+
+<div class="shell">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">S</span>
+    <div>
+      <h1>Stronger 肌肉动作库</h1>
+      <p class="sub">点击左侧肌肉标签 → 右侧匹配训练动作 · 全部素材本地离线加载</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="stat"><b id="statMuscle">0</b><span>可选肌肉</span></div>
+    <div class="stat"><b id="statEx">0</b><span>动作库</span></div>
+    <button id="btnClear" class="btn ghost" type="button">清空选择</button>
+  </div>
+</header>
+
+<!-- ==================== PAGE 1: 锻炼说明 ==================== -->
+<main class="layout page page-train active" id="pageTrain" data-mtab="muscle">
+
+  <!-- 仅手机显示：选肌肉 / 看动作 两个页签 -->
+  <div class="m-tabs" id="trainTabs" role="tablist" aria-label="锻炼说明分区">
+    <button class="m-tab active" data-tab="muscle" type="button" role="tab">选肌肉</button>
+    <button class="m-tab" data-tab="actions" type="button" role="tab">看动作<span class="m-tab-n" id="tabCount"></span></button>
+  </div>
+
+  <!-- LEFT: simplified figure -->
+  <section class="panel panel-left">
+    <div class="panel-head">
+      <h2>肌肉选择区</h2>
+      <button id="btnFlip" class="btn ghost tiny" type="button">⟳ 翻转看背面</button>
+    </div>
+
+    <p class="hint">
+      <b>按住拖动可 360° 左右旋转</b>这具 3D 人体（只绕纵轴左右转，不会上下翻转），转到背面选择后侧肌肉（双击或点右上角按钮直接翻面）；
+      点击<b>白色标签</b>或直接点<b>身体上的肌肉块</b>选择，可多选，<b>选中部位变红</b>，再次点击取消。
+      只选一块肌肉时展示<b>单一动作</b>，选择多块时展示<b>复合动作</b>。
+    </p>
+
+    <div class="anatomy-wrap">
+      <div class="fig-host" id="figHost"></div>
+    </div>
+
+    <div class="chip-bar" id="selectedBar" aria-live="polite">
+      <span class="chip-bar-label">已选：</span>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: exercises -->
+  <section class="panel panel-right">
+    <div class="panel-head">
+      <h2>动作展示与要领详解</h2>
+      <div class="filters">
+        <button id="btnPickMuscle" class="btn ghost tiny m-only" type="button">‹ 改选肌肉</button>
+        <input id="fSearch" class="sel" type="search" placeholder="搜索动作名称…">
+      </div>
+    </div>
+    <div class="filter-bars" id="filterBars">
+      <div class="fgroup"><span class="chip-bar-label">难度：</span><span class="fchips" id="fLevelChips"></span></div>
+      <div class="fgroup"><span class="chip-bar-label">类型：</span><span class="fchips" id="fTypeChips"></span></div>
+      <div class="fgroup"><span class="chip-bar-label">器械：</span><span class="fchips" id="eqChips"></span></div>
+    </div>
+
+    <div class="result-head" id="resultHead"></div>
+    <div class="exercise-list" id="exerciseList"></div>
+    <div class="load-hint" id="loadHint" hidden></div>
+  </section>
+</main>
+
+<!-- ==================== PAGE 2: 我的训练计划 ==================== -->
+<main class="layout page page-plan" id="pagePlan">
+  <section class="panel panel-plan">
+    <div class="panel-head">
+      <h2>我的训练计划 · 周一至周日</h2>
+      <div class="filters">
+        <button id="btnAutoFill" class="btn ghost" type="button">按当前选择批量添加推荐动作</button>
+        <button id="btnCopyPrev" class="btn ghost" type="button">复制上周计划</button>
+        <button id="btnFoldAll" class="btn ghost" type="button">收起全部动作</button>
+        <button id="btnClearPlan" class="btn ghost" type="button">清空计划</button>
+      </div>
+    </div>
+
+    <div class="pool-wrap" id="poolWrap">
+      <div class="pool-head">
+        <b>选择未分配训练计划的动作</b>
+        <span class="pool-hint">点击动作卡右下角 ＋ 添加到此处；拖动卡片，或点卡片左上角 ⇄ 分配到下方日程</span>
+      </div>
+      <div class="poolStrip" id="poolStrip"></div>
+    </div>
+
+    <div class="week-bar">
+      <button id="weekPrev" class="week-nav" type="button" aria-label="上一周">‹</button>
+      <div class="week-label" id="weekLabel"></div>
+      <button id="weekNext" class="week-nav" type="button" aria-label="下一周">›</button>
+      <button id="weekToday" class="btn ghost tiny" type="button">本周</button>
+      <span class="week-tip">点每天标题旁的「记录」填写组数与重量</span>
+    </div>
+
+    <div class="conflict-banner" id="conflictBanner" hidden></div>
+
+    <div class="week-board" id="weekBoard"></div>
+  </section>
+</main>
+
+<!-- ==================== PAGE 3: 运动历史 ==================== -->
+<main class="layout page page-history" id="pageHistory">
+  <section class="panel panel-history">
+    <div class="panel-head">
+      <h2>运动历史</h2>
+      <div class="filters">
+        <span class="hist-sum" id="histSummary"></span>
+      </div>
+    </div>
+
+    <div class="cal-wrap">
+      <div class="cal-head">
+        <button id="calPrev" class="week-nav" type="button" aria-label="上个月">‹</button>
+        <b id="calTitle"></b>
+        <button id="calNext" class="week-nav" type="button" aria-label="下个月">›</button>
+        <button id="calToday" class="btn ghost tiny" type="button">回到今天</button>
+      </div>
+      <div class="cal-week" id="calWeek"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend"><i class="dot-mark"></i> 有训练记录的日子</div>
+    </div>
+
+    <div class="hist-head" id="histHead"></div>
+    <div class="hist-list" id="histList"></div>
+  </section>
+</main>
+
+</div><!-- /shell -->
+
+<!-- 动作详情弹窗 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 记录组数/重量弹窗 -->
+<div class="modal" id="recModal" hidden>
+  <div class="modal-backdrop" data-close-rec></div>
+  <div class="modal-card rec-card" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <button class="modal-close" type="button" data-close-rec aria-label="关闭">×</button>
+    <div class="rec-body">
+      <h3 id="recTitle">记录训练</h3>
+      <p class="rec-sub" id="recSub"></p>
+      <div class="rec-list" id="recList"></div>
+
+      <div class="rec-cardio-wrap">
+        <div class="rec-sec-head">
+          <b>有氧（可选）</b>
+          <span class="rec-sec-tip">选类型 + 填整数分钟</span>
+        </div>
+        <div class="rec-cardio" id="recCardio"></div>
+        <button id="recAddCardio" class="btn ghost tiny rec-add-cardio" type="button">＋ 添加有氧</button>
+      </div>
+
+      <div class="rec-foot">
+        <button id="recSave" class="btn primary" type="button">保存记录</button>
+        <button id="recDel" class="btn ghost danger" type="button">删除该日记录</button>
+        <button class="btn ghost" type="button" data-close-rec>取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 移动动作到其它日期的浮层 -->
+<div class="popover" id="movePop" hidden></div>
+
+<!-- 轻提示 -->
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+<script src="assets/vendor/three.min.js?v=0.2.1"></script>
+<script src="assets/js/store.js?v=0.2.1"></script>
+<script src="assets/js/figure3d.js?v=0.2.1"></script>
+<script src="assets/js/app.js?v=0.2.1"></script>
+</body>
+</html>

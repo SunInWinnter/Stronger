@@ -1,0 +1,410 @@
+{
+ "general": [
+  {
+   "name": "慢跑或开合跳",
+   "desc": "3–5 分钟，让心率和体温微微上升，身体开始出汗即可。"
+  },
+  {
+   "name": "关节绕环",
+   "desc": "颈、肩、腕、髋、膝、踝依次绕环 10–15 次，幅度由小到大。"
+  },
+  {
+   "name": "猫牛式",
+   "desc": "四足跪姿，吸气塌腰抬头、呼气拱背低头，动态完成 10 次。"
+  },
+  {
+   "name": "臀桥激活",
+   "desc": "仰卧屈膝抬臀至肩-髋-膝一线，顶端夹紧臀部 2 秒，做 12 次。"
+  }
+ ],
+ "intensity": {
+  "高": {
+   "warmupTotal": "8–10 分钟",
+   "warmupNote": "正式组前用 30–40% 重量预演 2 组 ×10 次正式动作。",
+   "cooldownTotal": "10 分钟",
+   "cooldownNote": "每个部位保持 30–45 秒，重点部位可做 2 组。"
+  },
+  "中": {
+   "warmupTotal": "6–8 分钟",
+   "warmupNote": "正式组前做 1 组轻重量预演即可。",
+   "cooldownTotal": "8 分钟",
+   "cooldownNote": "每个部位保持 20–30 秒。"
+  },
+  "低": {
+   "warmupTotal": "5 分钟",
+   "warmupNote": "以关节活动和低强度有氧为主。",
+   "cooldownTotal": "5 分钟",
+   "cooldownNote": "每个部位保持 15–20 秒，呼吸放松为主。"
+  }
+ },
+ "muscles": {
+  "deltoids": {
+   "warmup": [
+    {
+     "name": "手臂绕环",
+     "desc": "前后各绕环 15 次，幅度由小到大，激活肩关节滑液。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "后束拉伸",
+     "desc": "手臂横过胸前，另一手轻压上臂，保持 20–30 秒后换边。",
+     "gif": "assets/gifs/0669-xifhB5W.gif"
+    },
+    {
+     "name": "胸前肩拉伸",
+     "desc": "手掌撑门框或固定物，身体前移打开胸肩前侧，保持 20–30 秒。",
+     "gif": "assets/gifs/1271-Uto7l43.gif"
+    }
+   ]
+  },
+  "pectorals": {
+   "warmup": [
+    {
+     "name": "动态胸部拉伸",
+     "desc": "手臂打开到体侧感受胸肌拉长，左右交替 10 次，动作有控制。",
+     "gif": "assets/gifs/1167-3uj0Ozg.gif"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "胸前肩拉伸",
+     "desc": "手掌撑门框或固定物，身体前移打开胸廓，保持 20–30 秒。",
+     "gif": "assets/gifs/1271-Uto7l43.gif"
+    },
+    {
+     "name": "颈后胸前拉伸",
+     "desc": "双手抱头或体后交扣，缓慢打开胸廓，保持 20–30 秒。",
+     "gif": "assets/gifs/1259-QoHIhPl.gif"
+    }
+   ]
+  },
+  "biceps": {
+   "warmup": [
+    {
+     "name": "手臂绕环",
+     "desc": "前后各绕环 15 次，配合手腕屈伸。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "门框肱二头肌拉伸",
+     "desc": "手掌贴门框，身体缓慢前移，肘微屈不锁死，保持 20–30 秒。"
+    }
+   ]
+  },
+  "triceps": {
+   "warmup": [
+    {
+     "name": "手臂绕环",
+     "desc": "前后各绕环 15 次，激活肩肘联动。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "过顶肱三头肌拉伸",
+     "desc": "手臂过顶屈肘，另一手轻压肘部，保持 20–30 秒后换边。",
+     "gif": "assets/gifs/0643-Z5YStHW.gif"
+    },
+    {
+     "name": "肱三头肌拉伸",
+     "desc": "肩后侧手臂屈向背部，轻压肘部，保持 20–30 秒。",
+     "gif": "assets/gifs/0817-uOV3Itw.gif"
+    }
+   ]
+  },
+  "forearms": {
+   "warmup": [
+    {
+     "name": "手腕绕环",
+     "desc": "顺逆各绕环 15 次，配合手指用力张开-握拳。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "侧腕拉伸",
+     "desc": "伸直手臂掌心向外，另一手轻拉手指，保持 20–30 秒。",
+     "gif": "assets/gifs/0721-UtmIqcI.gif"
+    }
+   ]
+  },
+  "abs": {
+   "warmup": [
+    {
+     "name": "猫牛式",
+     "desc": "动态完成 10 次，唤醒核心与脊柱控制。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "上犬式",
+     "desc": "俯卧撑起上身、骨盆贴地，感受腹壁拉长，保持 20–30 秒。",
+     "gif": "assets/gifs/1366-01qpYSe.gif"
+    }
+   ]
+  },
+  "obliques": {
+   "warmup": [
+    {
+     "name": "躯干转体",
+     "desc": "站姿左右转体，手臂随身体自然摆动，各 15 次。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "站姿体侧拉伸",
+     "desc": "手臂过顶向对侧弯体，感受体侧拉长，各保持 20–30 秒。",
+     "gif": "assets/gifs/0794-1jXLYEw.gif"
+    }
+   ]
+  },
+  "serratus": {
+   "warmup": [
+    {
+     "name": "肩胛前伸后缩",
+     "desc": "手臂前平举，肩胛骨做前伸-后缩，15 次。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "胸前肩拉伸",
+     "desc": "手掌撑固定物，身体前移打开胸廓侧面，保持 20–30 秒。",
+     "gif": "assets/gifs/1271-Uto7l43.gif"
+    }
+   ]
+  },
+  "lats": {
+   "warmup": [
+    {
+     "name": "直臂后摆",
+     "desc": "直臂向后摆动 15 次，激活背阔肌与肩伸展链。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "跪姿背阔肌拉伸",
+     "desc": "跪姿双手前撑，身体下沉向后坐，感受背侧拉长，保持 20–30 秒。",
+     "gif": "assets/gifs/1346-f38OEuO.gif"
+    },
+    {
+     "name": "站姿体侧拉伸",
+     "desc": "手臂过顶向对侧弯体，感受背阔肌拉长，各保持 20–30 秒。",
+     "gif": "assets/gifs/0794-1jXLYEw.gif"
+    }
+   ]
+  },
+  "traps": {
+   "warmup": [
+    {
+     "name": "耸肩绕肩",
+     "desc": "耸肩到顶后向后绕环打开，15 次。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "颈侧拉伸",
+     "desc": "头缓慢侧倾，同侧手轻加压，各保持 20–30 秒。",
+     "gif": "assets/gifs/1403-x2chWLO.gif"
+    },
+    {
+     "name": "侧颈拉伸",
+     "desc": "手扶头部侧向加压，肩膀主动下沉，各保持 20–30 秒。",
+     "gif": "assets/gifs/0716-oQRJYkC.gif"
+    }
+   ]
+  },
+  "rhomboids": {
+   "warmup": [
+    {
+     "name": "肩胛后缩",
+     "desc": "挺胸用力夹紧肩胛骨，保持 5 秒 ×10 次。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "上背部拉伸",
+     "desc": "双手前伸交扣、拱背含胸，感受上背拉长，保持 20–30 秒。",
+     "gif": "assets/gifs/1365-GSDioYu.gif"
+    }
+   ]
+  },
+  "upper_back": {
+   "warmup": [
+    {
+     "name": "猫牛式",
+     "desc": "动态 10 次，重点感受胸椎段屈伸。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "上背部拉伸",
+     "desc": "双手前伸交扣、拱背含胸，保持 20–30 秒。",
+     "gif": "assets/gifs/1365-GSDioYu.gif"
+    },
+    {
+     "name": "脊柱拉伸",
+     "desc": "坐姿缓慢向前卷曲脊柱，逐节放松，保持 20–30 秒。",
+     "gif": "assets/gifs/1363-JbC2iaV.gif"
+    }
+   ]
+  },
+  "rotator_cuff": {
+   "warmup": [
+    {
+     "name": "肩外旋摆动",
+     "desc": "肘贴体侧屈 90°，前臂向外打开，15 次，激活肩袖。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "后束拉伸",
+     "desc": "手臂横过胸前轻压，保持 20–30 秒后换边。",
+     "gif": "assets/gifs/0669-xifhB5W.gif"
+    }
+   ]
+  },
+  "glutes": {
+   "warmup": [
+    {
+     "name": "臀桥行进",
+     "desc": "臀桥顶端交替抬膝，保持骨盆稳定，各 10 次。",
+     "gif": "assets/gifs/3561-GibBPPg.gif"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "坐姿臀肌拉伸",
+     "desc": "翘二郎腿身体前倾，感受臀部拉长，各保持 20–30 秒。",
+     "gif": "assets/gifs/1424-DeDThfG.gif"
+    },
+    {
+     "name": "梨状肌拉伸",
+     "desc": "坐姿一腿盘放，身体前倾感受臀深层拉长，各 20–30 秒。",
+     "gif": "assets/gifs/2567-QY39eBr.gif"
+    }
+   ]
+  },
+  "hamstrings": {
+   "warmup": [
+    {
+     "name": "腿摆动",
+     "desc": "扶墙前后、左右摆腿各 15 次，激活大腿后侧。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "腘绳肌拉伸",
+     "desc": "仰卧或站姿直腿上抬，感受大腿后侧拉长，各 20–30 秒。",
+     "gif": "assets/gifs/1511-99rWm7w.gif"
+    },
+    {
+     "name": "跑者拉伸",
+     "desc": "弓步前倾、前腿伸直勾脚尖，保持 20–30 秒后换边。",
+     "gif": "assets/gifs/1585-0mB6wHO.gif"
+    }
+   ]
+  },
+  "quads": {
+   "warmup": [
+    {
+     "name": "膝绕环",
+     "desc": "双脚并拢微屈，双手扶膝绕环 15 次。",
+     "gif": "assets/gifs/0257-X7jbxra.gif"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "侧卧股四头肌拉伸",
+     "desc": "侧卧屈膝抓脚踝拉向臀部，骨盆不过度前倾，保持 20–30 秒。",
+     "gif": "assets/gifs/0613-BWnJR72.gif"
+    },
+    {
+     "name": "髋屈肌股四头肌拉伸",
+     "desc": "半跪姿前移髋部，感受髋前侧与大腿前侧拉长，各 20–30 秒。",
+     "gif": "assets/gifs/1564-tFGKm99.gif"
+    }
+   ]
+  },
+  "adductors": {
+   "warmup": [
+    {
+     "name": "侧弓步",
+     "desc": "左右交替侧压腿，各 10 次，激活大腿内侧。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "侧卧内收肌拉伸",
+     "desc": "侧卧伸直腿搭在前方支撑上，感受大腿内侧拉长，保持 20–30 秒。",
+     "gif": "assets/gifs/1712-hC6oYY5.gif"
+    }
+   ]
+  },
+  "abductors": {
+   "warmup": [
+    {
+     "name": "髋外展摆腿",
+     "desc": "扶墙侧向摆腿，各 15 次，激活臀中肌。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "梨状肌臀肌拉伸",
+     "desc": "仰卧翘二郎腿拉膝向对侧肩，保持 20–30 秒后换边。",
+     "gif": "assets/gifs/1710-RQNVT10.gif"
+    }
+   ]
+  },
+  "calves": {
+   "warmup": [
+    {
+     "name": "踝绕环",
+     "desc": "顺逆各绕环 15 次，配合提踵 15 次。",
+     "gif": "assets/gifs/1368-uL9CsKm.gif"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "墙面小腿拉伸",
+     "desc": "弓步推墙，后腿伸直脚跟踩地，各保持 20–30 秒。",
+     "gif": "assets/gifs/1377-m0tCHqc.gif"
+    },
+    {
+     "name": "坐姿小腿拉伸",
+     "desc": "坐姿用毛巾套脚掌向身体拉，保持 20–30 秒。",
+     "gif": "assets/gifs/1390-17bqEXD.gif"
+    }
+   ]
+  },
+  "hip_flexors": {
+   "warmup": [
+    {
+     "name": "原地高抬腿",
+     "desc": "30 秒，激活髋屈肌与心肺。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "髋屈肌股四头肌拉伸",
+     "desc": "半跪姿前移髋部，收紧臀部保护腰椎，各 20–30 秒。",
+     "gif": "assets/gifs/1564-tFGKm99.gif"
+    }
+   ]
+  },
+  "sternocleidomastoid": {
+   "warmup": [
+    {
+     "name": "颈部缓慢环绕",
+     "desc": "顺逆各 8 次，幅度小、速度慢，无痛范围内进行。"
+    }
+   ],
+   "cooldown": [
+    {
+     "name": "颈侧拉伸",
+     "desc": "头缓慢侧倾，同侧手轻加压，各保持 20–30 秒。",
+     "gif": "assets/gifs/1403-x2chWLO.gif"
+    }
+   ]
+  }
+ }
+}
