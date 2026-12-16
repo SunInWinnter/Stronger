@@ -4,7 +4,7 @@
 额外提供「应用私有目录存储」和「系统返回键」两件原生能力。
 
 - 包名：`com.strongertrain.app`
-- 版本：0.2.1（versionCode 14）
+- 版本：0.2.4（versionCode 17）
 - 最低系统：Android 8.0（minSdk 26） · targetSdk 34
 - 权限：**零**（连 `INTERNET` 都没有）
 - 签名：正式密钥，APK Signature Scheme **v2 + v3**
@@ -225,7 +225,7 @@ mklink /J "%USERPROFILE%\.android" "D:\Coding WorkSpace\.android-keys"
 |---|---|
 | 设备 | Redmi Note 8 Pro（begonia）· Android 11 · MIUI 12.5 · 1080×2340 @440dpi |
 | WebView | Android System WebView 87.0.4280.141 |
-| 安装 | `adb install -r` 覆盖安装 0.2.1（versionCode 14），旧数据保留 |
+| 安装 | `adb install -r` 覆盖安装 0.2.4（versionCode 17），旧数据保留 |
 | 自动断言 | **17 项全过**：启动 / ready / 版本 / 21 肌肉 / 1295 动作 / 后端 `native` / 无崩溃 / 无 JS 报错 / 三个标签切页 / 横屏 / 返回键退出 / 重启后记录仍在 |
 | 人工截图复核 | 3D 人体渲染与标签、点肌群自动切「看动作」、筛选、无限滚动加载、＋ 加入计划、记录弹窗（含数字键盘）、有氧 25 分钟保存、周记录摘要、历史页有氧明细、**日栏折叠（点标题整行）** |
 | 截图 | `.e2e/phone/01…18*.png`（`01-home` `05-actions` `11-cardio-fixed` `17-history-detail` 等） |

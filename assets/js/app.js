@@ -11,12 +11,12 @@
 
   var DATA = { muscles: null, exercises: null, warmups: null };
 
-  var APP_VERSION = '0.2.1';
+  var APP_VERSION = '0.2.4';
 
   var state = {
     selected: new Set(),
     view: 'ant',                 // ant | post | xray
-    filters: { level: '', type: '', q: '' },
+    filters: { level: '', type: '', q: '', part: '' },
     eqCat: '',                   // 器械筛选（单选）
     results: [],
     shown: 0,                    // 动作列表当前已渲染条数（无限滚动）
@@ -165,6 +165,26 @@
   var LEVEL_OPTS = [['全部', ''], ['初级', 'beginner'], ['中级', 'intermediate'], ['高级', 'expert']];
   var TYPE_OPTS = [['全部', ''], ['复合动作', 'compound'], ['孤立动作', 'isolation']];
 
+  /* 按「部位」筛选（对应动作库的 bodyPart 原始值）。
+   * 给不想先选肌肉的新手用：胸 / 肩 / 腿 / 背 / 手臂 / 核心 直接看动作。 */
+  var PART_MAP = {
+    chest: ['chest'],
+    shoulders: ['shoulders'],
+    legs: ['upper legs', 'lower legs'],
+    back: ['back'],
+    arms: ['upper arms', 'lower arms'],
+    core: ['waist'],
+    cardio: ['cardio']
+  };
+  var PART_OPTS = [
+    ['全部', ''], ['胸', 'chest'], ['肩', 'shoulders'], ['腿', 'legs'],
+    ['背', 'back'], ['手臂', 'arms'], ['核心', 'core'], ['有氧', 'cardio']
+  ];
+  var PART_ZH = {
+    chest: '胸', shoulders: '肩', 'upper legs': '腿', 'lower legs': '小腿',
+    back: '背', 'upper arms': '手臂', 'lower arms': '前臂', waist: '核心', neck: '颈', cardio: '有氧'
+  };
+
   function chipGroup(box, opts, current, onPick) {
     box.innerHTML = '';
     opts.forEach(function (o) {
@@ -177,6 +197,10 @@
 
   // 难度 / 类型 / 器械 统一为单选按钮样式（与器械一致：再点已选项回到“全部”）
   function renderFilterChips() {
+    chipGroup($('#fPartChips'), PART_OPTS, state.filters.part, function (v) {
+      state.filters.part = (state.filters.part === v && v !== '') ? '' : v;
+      state.shown = 0; renderFilterChips(); refresh();
+    });
     chipGroup($('#fLevelChips'), LEVEL_OPTS, state.filters.level, function (v) {
       state.filters.level = (state.filters.level === v && v !== '') ? '' : v;
       state.shown = 0; renderFilterChips(); refresh();
@@ -439,7 +463,13 @@
   /* ==================================================== 匹配与筛选 */
   function computeMatches() {
     var sel = Array.from(state.selected);
-    if (!sel.length) return [];
+    if (!sel.length) {
+      // 新手模式：不选肌肉也能直接看全部动作（再按部位 / 难度 / 器械 / 搜索筛选）
+      return DATA.exercises.slice().sort(function (a, b) {
+        if (a.levelOrder !== b.levelOrder) return a.levelOrder - b.levelOrder;
+        return a.name.localeCompare(b.name, 'zh-Hans-CN');
+      });
+    }
     var selSet = new Set(sel);
     var out = [];
 
@@ -476,6 +506,10 @@
     var f = state.filters;
     var q = f.q.trim().toLowerCase();
     return list.filter(function (ex) {
+      if (f.part) {
+        var parts = PART_MAP[f.part] || [];
+        if (parts.indexOf(ex.bodyPart) < 0) return false;
+      }
       if (f.level && ex.level !== f.level) return false;
       if (f.type && ex.mechanic !== f.type) return false;
       if (!eqMatch(ex)) return false;
@@ -486,7 +520,8 @@
           }).join(' ');
         var hay = (ex.name + ' ' + ex.nameEn + ' ' +
           (ex.equipmentZh || '') + ' ' + (ex.equipment || '') + ' ' +
-          ex.levelZh + ' ' + ex.mechanicZh + ' ' + muscZh).toLowerCase();
+          ex.levelZh + ' ' + ex.mechanicZh + ' ' + muscZh + ' ' +
+          (PART_ZH[ex.bodyPart] || '')).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -518,29 +553,43 @@
     head.innerHTML = '';
 
     var sel = Array.from(state.selected);
-    if (!sel.length) {
-      var lh0 = $('#loadHint');
-      if (lh0) lh0.hidden = true;
-      head.innerHTML = '<b>请先在左侧选择肌肉</b>　选择 1 块肌肉可查看对应的单一动作，'
-        + '选择 2 块及以上肌肉可查看同时刺激它们的复合动作。';
-      var es = el('div', 'empty-state');
-      es.appendChild(el('div', 'big', '💪'));
-      es.appendChild(el('p', null, '尚未选择任何肌肉'));
-      es.appendChild(el('p', null, '点击左侧人体图上的白色标签或圆点即可多选'));
-      list.appendChild(es);
-      return;
-    }
 
-    head.appendChild(el('b', null, '已选 ' + sel.length + ' 块肌肉：'));
-    sel.forEach(function (k) {
-      head.appendChild(el('span', 'tag', muscleIndex[k] ? muscleIndex[k].zh : k));
-    });
-    var combo = sel.length > 1;
-    head.appendChild(el('span', 'tag ' + (combo ? 'combo' : 'single'),
-      combo ? '真复合模式（所选肌肉全覆盖）' : '单一动作模式'));
-    head.appendChild(document.createTextNode('　'));
-    head.appendChild(el('b', null, '匹配 ' + state.results.length + ' 个动作'));
-    head.appendChild(el('span', 'sort-hint', '　排序：难度由低到高 → 匹配度 → 名称'));
+    if (!sel.length) {
+      // 新手模式：没选肌肉也能看全部动作并直接加入计划
+      head.appendChild(el('b', null, '全部动作'));
+      head.appendChild(el('span', 'sort-hint', '　未选择肌肉 · 用上方「部位 / 难度 / 器械」筛选，或直接点 ＋ 加入计划'));
+      if (isPhone()) {
+        var pick = el('button', 'btn ghost tiny m-inline', '去选肌肉');
+        pick.type = 'button';
+        pick.addEventListener('click', function () { setMTab('muscle'); });
+        head.appendChild(pick);
+      }
+      head.appendChild(document.createTextNode('　'));
+      head.appendChild(el('b', null, '共 ' + state.results.length + ' 个动作'));
+    } else {
+      head.appendChild(el('b', null, '已选 ' + sel.length + ' 块肌肉：'));
+      sel.forEach(function (k) {
+        // 点一下就取消这块肌肉（看动作页也能直接改）
+        var chip = el('button', 'tag sel-tag', (muscleIndex[k] ? muscleIndex[k].zh : k) + ' ×');
+        chip.type = 'button';
+        chip.title = '点击取消这块肌肉';
+        chip.addEventListener('click', function () { toggleMuscle(k); });
+        head.appendChild(chip);
+      });
+      var clr = el('button', 'btn ghost tiny m-inline', '取消选择');
+      clr.type = 'button';
+      clr.title = '取消所有已选肌肉';
+      clr.addEventListener('click', function () {
+        state.selected.clear();
+        state.shown = 0;
+        refresh();
+        resetListScroll();
+      });
+      head.appendChild(clr);
+      head.appendChild(document.createTextNode('　'));
+      head.appendChild(el('b', null, '匹配 ' + state.results.length + ' 个动作'));
+      head.appendChild(el('span', 'sort-hint', '　排序：难度由低到高 → 匹配度 → 名称'));
+    }
     if (state.eqCat) {
       head.appendChild(el('span', 'tag', '器械：' + state.eqCat));
     }
@@ -553,11 +602,14 @@
       es2.appendChild(el('p', null, '无匹配动作'));
       if (sel.length > 1) {
         es2.appendChild(el('p', null,
-          '没有能同时锻炼所选 ' + sel.length + ' 块肌肉的复合动作。'
+          '没有能同时锻炼所选 ' + sel.length + ' 块肌肉的动作。'
           + '试试减少已选肌肉数量，或放宽上方筛选条件。'));
-      } else {
+      } else if (sel.length) {
         es2.appendChild(el('p', null,
           '当前筛选条件下没有目标肌为所选肌肉的动作，试试放宽上方筛选条件。'));
+      } else {
+        es2.appendChild(el('p', null,
+          '当前筛选条件下没有动作，试试放宽上方筛选条件（或点「全部」）。'));
       }
       list.appendChild(es2);
       return;
@@ -639,6 +691,21 @@
 
   function inPool(id) {
     return !!(state.plan && state.plan.pool.some(function (p) { return p.id === id; }));
+  }
+
+  /* 「看动作」列表里每张卡片的 ＋/✓ 状态，跟随待选池（plan.pool）实时同步。
+   * 在计划页把待选动作移除、分配到某一天（从池里移走）后，回到看动作页
+   * 对应卡片应恢复成未勾选的 ＋，不能留着一个过期的 ✓。 */
+  function syncAddButtons() {
+    var cards = $$('#exerciseList .ex-card');
+    cards.forEach(function (card) {
+      var btn = card.querySelector('.add-btn');
+      if (!btn) return;
+      var added = inPool(card.dataset.id);
+      btn.classList.toggle('added', added);
+      btn.textContent = added ? '✓' : '＋';
+      btn.title = added ? '已在训练计划中（点击移除）' : '加入训练计划';
+    });
   }
 
   /* 动图策略（手机上最重要的一条）：
@@ -884,6 +951,20 @@
       + '大重量训练须在保护下进行，'
       + '有高血压、心血管疾病或近期损伤者请先咨询专业人士。'));
     body.appendChild(s5);
+
+    // 每个动作的来源（后端写入 source 字段）
+    if (ex.source) {
+      var src = ex.source;
+      var s6 = el('div', 'm-sec m-source');
+      s6.appendChild(el('h4', null, '来源'));
+      s6.appendChild(el('p', null,
+        '动作数据 / 动图：' + src.dataset + ' · ' + src.media + '（' + src.attribution + '）'));
+      s6.appendChild(el('p', null, '难度 / 类型：' + src.levelFrom));
+      s6.appendChild(el('p', null, '技术要点：' + src.techniqueFrom));
+      var srcLinks = '数据集：' + (src.datasetUrl || '') + (src.levelUrl ? '　·　' + src.levelUrl : '');
+      s6.appendChild(el('p', 'src-links', srcLinks));
+      body.appendChild(s6);
+    }
 
     $('#modal').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -1776,6 +1857,9 @@
       cp.title = prev ? '把 ' + prev.key + ' 那周的计划复制到这一周'
         : '还没有更早的一周计划可以复制';
     }
+
+    // 待选池变了（移除 / 移入某天 / 清空 / 复制计划…），同步「看动作」卡片的勾选状态
+    syncAddButtons();
   }
 
   /* 复制最近一周（上周）的计划到当前查看的这一周 */
@@ -2124,14 +2208,10 @@
     refresh();
     resetListScroll();
 
-    // 手机上：选完肌肉自动切到「看动作」；全取消时回到「选肌肉」
-    // （否则卡片渲染在屏幕外，用户会以为点了没反应）
+    // 手机上：选完肌肉自动切到「看动作」；
+    // 但把肌肉全部取消时不再强行跳回「选肌肉」——留在看动作页直接浏览全部动作
     if (isPhone()) {
-      if (state.selected.size) {
-        if (state.mTab !== 'actions') setMTab('actions');
-      } else if (state.mTab !== 'muscle') {
-        setMTab('muscle');
-      }
+      if (state.selected.size && state.mTab !== 'actions') setMTab('actions');
     }
   }
 

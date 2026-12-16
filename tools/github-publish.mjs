@@ -153,9 +153,14 @@ async function publishCode() {
 
 /* ---------------- 安装包 / 视频：Release 资产 ---------------- */
 async function publishRelease() {
-  const apk = path.join(ROOT, 'android', 'Stronger-0.2.1.apk');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const version = pkg.version;
+  const gradle = fs.readFileSync(path.join(ROOT, 'android', 'app', 'build.gradle.kts'), 'utf8');
+  const codeM = /versionCode\s*=\s*(\d+)/.exec(gradle);
+  const versionCode = codeM ? codeM[1] : '?';
+  const apk = path.join(ROOT, 'android', `Stronger-${version}.apk`);
   const video = path.join(ROOT, '.e2e', 'phone', 'stronger-demo.mp4');
-  const tag = 'v0.2.1';
+  const tag = 'v' + version;
   const assets = [];
   if (fs.existsSync(apk)) assets.push({ file: apk, name: path.basename(apk) });
   else console.log('[release] 找不到 APK，跳过: ' + apk);
@@ -165,9 +170,9 @@ async function publishRelease() {
   if (!rel.ok) {
     rel = await api('POST', `${API}/repos/${OWNER}/${REPO}/releases`, {
       tag_name: tag,
-      name: 'Stronger v0.2.1',
+      name: 'Stronger v' + version,
       body: [
-        '安卓安装包（versionCode 14，140.5 MB，零权限，v2+v3 签名）',
+        `安卓安装包（versionCode ${versionCode}，零权限，v2+v3 签名）`,
         '',
         '- 使用说明与测试方法见仓库 README.md / android/README.md',
         '- 覆盖安装保留数据；签名密钥不随仓库发布',

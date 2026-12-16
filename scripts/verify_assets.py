@@ -40,7 +40,7 @@ hs = json.load(open(os.path.join(DATA, "hotspots.json"), encoding="utf-8"))
 
 print("\n=== payload shape ===")
 check(len(muscles) == 21, f"muscles: {len(muscles)}")
-check(len(exs) == 1295, f"exercises: {len(exs)}")
+check(len(exs) == 1324, f"exercises: {len(exs)}")
 mkeys = {m["key"] for m in muscles}
 check(all(m.get("zh") and m.get("en") for m in muscles), "every muscle has zh+en name")
 

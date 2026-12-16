@@ -1,6 +1,6 @@
 # Stronger · 肌肉动作库 + 训练记录
 
-> 当前版本 **v0.2.1**（网页与安卓同步）
+> 当前版本 **v0.2.4**（网页与安卓同步）
 
 交互式人体肌肉 → 训练动作查询器，加上**周训练计划**、**每日组数/重量记录**与**运动历史日历**。
 网页版与安卓版共用同一套界面与数据模型，**全部素材与数据都在本机，全程离线，不上传任何东西**。
@@ -31,9 +31,14 @@ node server.mjs          # 或 python server.py
 
 - 左侧是真实的 3D 解剖模型（`assets/models/body.bin`，61 万顶点），**按住左右拖动可 360° 绕纵轴旋转**，
   转到背面选后侧肌肉；点击白色标签或身体上的肌腹即可多选，**选中变红**。
-- 只选 1 块肌肉 → 展示该肌肉的**单一动作**；选 2 块以上 → 只展示**同时覆盖所有已选肌肉**的复合动作。
-- 右侧可按**难度 / 类型 / 器械**单选筛选，支持中英文搜索，按「难度 → 匹配度 → 名称」排序。
-- 点动作卡看详情（动图 + 步骤 + 技术要领 + 常见错误 + 适用与禁忌）。
+- 3D 人体上点击白色标签或肌腹选肌肉；**肩部**在人体图上是「三角肌」和（背面）「肩袖」。
+- 选了肌肉 → 列出对应动作（选 1 块看它命中的动作，选多块看同时练到这些肌肉的动作）；
+  **不选肌肉也可以**：右侧直接显示全部动作，按**部位（胸 / 肩 / 腿 / 背 / 手臂 / 核心 / 有氧）**、难度、类型、器械筛选，
+  看到了就点 **＋** 加入训练计划——新手不用懂肌肉也能排计划。
+- 右侧可按**部位 / 难度 / 类型 / 器械**单选筛选，支持中英文搜索，按「难度 → 匹配度 → 名称」排序。
+- 「看动作」页的已选肌肉标签带 **×**（点一下取消这块），旁边还有**「取消选择」**按钮清空全部。
+- 「看动作」页卡片的 ＋/✓ 状态与待选池实时同步：在计划页把待选动作移除、或分配到某一天后，卡片会自动恢复未勾选的 ＋。
+- 点动作卡看详情（动图 + 步骤 + 技术要领 + 常见错误 + 适用与禁忌），**底部「来源」区显示该动作的数据/动图来源、难度/类型来源、技术要点参考来源**。
 - 动作卡右下角 **＋** 一键加入训练计划未分配池（再点取消）。
 
 #### 手机端布局（≤700px，小米优先）
@@ -41,14 +46,15 @@ node server.mjs          # 或 python server.py
 手机屏幕放不下「人体图 + 动作列表」并排，所以这一页分成两个页签：
 
 - **选肌肉**：3D 人体 + 已选标签（和桌面一致）；
-- **看动作**：搜索、难度/类型/器械筛选、动作列表（滚到底自动加载下一页）。
+- **看动作**：搜索、部位/难度/类型/器械筛选、动作列表（滚到底自动加载下一页）；**不选肌肉时直接列全部 1324 个动作**。
 
-交互设计上做了三件事，避免"点了没反应"：
+交互设计上做了几件事，避免"点了没反应"：
 
 1. **选完肌肉自动切到「看动作」**（之前卡片渲染在屏幕外，看起来像没反应）；
 2. 筛选栏就在动作页顶部，**进页面即可见**；右上角「‹ 改选肌肉」一键回到人体图；
 3. 动作列表改成**紧凑行式卡片**（小图 + 名称 + 目标肌 + ＋），一屏能看 5～6 个；
-   动作列表是**无限滚动**：先渲染 20 条（桌面 40 条），滚到接近底部自动续加下一批，底部提示「已显示 20 / 158 个 · 继续下滑自动加载」，全部加载完显示「已全部加载」。
+   动作列表是**无限滚动**：先渲染 20 条（桌面 40 条），滚到接近底部自动续加下一批，底部提示「已显示 20 / 158 个 · 继续下滑自动加载」，全部加载完显示「已全部加载」；
+4. 取消最后一块肌肉**不会**把你弹回「选肌肉」页，留在看动作页继续浏览全部动作。
 
 桌面端完全不受影响：页签在宽屏下不显示，布局仍是左右两栏。
 
@@ -171,9 +177,9 @@ node tools/test-all.mjs
 | 套件 | 内容 | 断言数 |
 |---|---|---|
 | 安全自查 `tools/security-check.mjs` | 无外网地址/无 eval/无 XHR·WebSocket·Beacon、innerHTML 只拼字面量、服务只绑 127.0.0.1、安卓零权限与外跳拦截 | 34 |
-| APK 校验 `tools/verify-apk.mjs` | 零权限、内嵌 1295 个动图与全部资源、未打包用户数据、v2+v3 签名、与当前源码一致 | 24 |
-| 打包网页 `tools/verify-packaged-web.mjs` | 从 APK 里取出 `assets/www` 跑起来：21 肌肉 / 1295 动作 / 3D 渲染 / 能写数据 / 无缺失资源 | 10 |
-| 网页端到端 `tools/e2e.mjs` | 真实 Edge 走完整流程（见下）+ 4 种宽度布局检查 | 127 |
+| APK 校验 `tools/verify-apk.mjs` | 零权限、内嵌 1324 个动图与全部资源、未打包用户数据、v2+v3 签名、与当前源码一致 | 24 |
+| 打包网页 `tools/verify-packaged-web.mjs` | 从 APK 里取出 `assets/www` 跑起来：21 肌肉 / 1324 动作 / 每个动作带来源 / 29 个有氧动作 / 3D 渲染 / 能写数据 / 无缺失资源 | 12 |
+| 网页端到端 `tools/e2e.mjs` | 真实 Edge 走完整流程（见下）+ 4 种宽度布局检查 | 146 |
 | 安卓单元测试 `android/run-tests.cmd` | Robolectric：零权限、只加载内嵌资源、私有目录存储、JS 桥注入、拒非法 JSON | 13 |
 | 真机冒烟 `android/test-on-phone.mjs` | Redmi Note 8 Pro / Android 11 / WebView 87：启动、切页、横屏、返回键、重启持久化 | 17 |
 
@@ -219,13 +225,13 @@ Stronger/
 │   ├── js/app.js               应用逻辑（选肌、匹配、计划、记录、历史）
 │   ├── data/
 │   │   ├── muscles.json        21 块肌肉
-│   │   ├── exercises.json      1295 个动作（含中文步骤与技术要领）
+│   │   ├── exercises.json      1324 个动作（含中文步骤与技术要领）
 │   │   ├── warmups.json        热身/放松建议库
 │   │   └── state.json          ← 你的数据（运行时生成，不进 APK）
 │   ├── figures/                分块肌肉板 SVG（无 WebGL 时兜底）
 │   ├── img/                    旧版解剖原画（运行时已不用，不进 APK）
 │   ├── models/                 body.bin 3D 网格 + 肌肉贴面
-│   └── gifs/                   1295 个动作动图
+│   └── gifs/                   1324 个动作动图
 ├── android/                    安卓工程（见 android/README.md）
 ├── tools/
 │   ├── test-all.mjs            一条命令跑完全部测试
@@ -256,10 +262,10 @@ Stronger/
 | 内容 | 来源 |
 |---|---|
 | 解剖插图 | Wikimedia Commons — *Bougle, Human muscular system, anterior/posterior*（公有领域，基于 Gray's Anatomy 1918） |
-| 动作动图 | [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（媒体版权 © Gym Visual — <https://gymvisual.com/>） |
+| 动作数据 / 动图 | [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（源数据 1324 个；媒体版权 © Gym Visual — <https://gymvisual.com/>）；其中 29 个有氧动作（波比跳 / 跳绳 / 登山跑等）在 v0.2.3 补回，归入「有氧」部位 |
 | 动作中文说明 | 上述数据集自带的中文分步指令 |
 | 难度 / 复合-孤立分类 | [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) 的 `level` / `mechanic` 字段 |
-| 技术要领 | 按 ACE Fitness Exercise Library 与 NSCA《Exercise Technique Manual for Resistance Training》的要点框架编写的中文说明 |
+| 技术要领 | 按 ACE Fitness Exercise Library 与 NSCA《Exercise Technique Manual for Resistance Training》的要点框架编写的中文说明 |\n\n**每个动作都带 `source` 字段**（`assets/data/exercises.json`）：`dataset` / `datasetUrl` / `media` / `attribution` / `levelFrom`（`free-exercise-db` 或 `Stronger 规则推断`）/ `techniqueFrom`（参考 ACE Fitness 与 NSCA）。App 里在动作列表底部和每个动作详情弹窗的「来源」区展示。
 
 本项目仅供个人与熟人自用，不做商用分发。
 
@@ -275,6 +281,8 @@ python scripts/fetch_gifs.py tmp/gif_list.txt assets/gifs --workers 14
 python scripts/build_assets.py      # 生成 assets/data/*.json
 python scripts/build_figure_svg.py  # 生成兜底人体 SVG
 python scripts/build_warmups.py     # 生成热身/放松库
+node tools/fetch-cardio-gifs.mjs    # 下载 29 个有氧动作的动图
+node tools/apply-exercise-extras.mjs # 合并 29 个有氧动作 + 给每个动作写 source（来源）
 ```
 
 详细脚本说明见 `scripts/` 内各文件头部注释。

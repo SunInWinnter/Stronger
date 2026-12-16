@@ -1,0 +1,1709 @@
+{
+ "retrieved": "2026-12-15",
+ "ace": {
+  "source": "https://www.acefitness.org/sitemap-dynamic.xml（exercise-library 条目，去重后）",
+  "count": 319,
+  "exercises": [
+   {
+    "id": "3",
+    "slug": "triceps-pressdown",
+    "name": "Triceps Pressdown"
+   },
+   {
+    "id": "5",
+    "slug": "chest-press",
+    "name": "Chest Press"
+   },
+   {
+    "id": "6",
+    "slug": "deadlift",
+    "name": "Deadlift"
+   },
+   {
+    "id": "7",
+    "slug": "supine-pelvic-tilts",
+    "name": "Supine Pelvic Tilts"
+   },
+   {
+    "id": "8",
+    "slug": "forward-lunge",
+    "name": "Forward Lunge"
+   },
+   {
+    "id": "9",
+    "slug": "supermans",
+    "name": "Supermans"
+   },
+   {
+    "id": "10",
+    "slug": "hammer-curl",
+    "name": "Hammer Curl"
+   },
+   {
+    "id": "11",
+    "slug": "back-squat",
+    "name": "Back Squat"
+   },
+   {
+    "id": "12",
+    "slug": "bent-over-row",
+    "name": "Bent Over Row"
+   },
+   {
+    "id": "13",
+    "slug": "bent-knee-push-up",
+    "name": "Bent Knee Push Up"
+   },
+   {
+    "id": "14",
+    "slug": "bird-dog",
+    "name": "Bird Dog"
+   },
+   {
+    "id": "15",
+    "slug": "cat-cow",
+    "name": "Cat Cow"
+   },
+   {
+    "id": "16",
+    "slug": "cobra",
+    "name": "Cobra"
+   },
+   {
+    "id": "18",
+    "slug": "downward-facing-dog",
+    "name": "Downward Facing Dog"
+   },
+   {
+    "id": "21",
+    "slug": "lying-chest-fly",
+    "name": "Lying Chest Fly"
+   },
+   {
+    "id": "22",
+    "slug": "front-squat",
+    "name": "Front Squat"
+   },
+   {
+    "id": "23",
+    "slug": "ankle-flexion",
+    "name": "Ankle Flexion"
+   },
+   {
+    "id": "24",
+    "slug": "push-press",
+    "name": "Push Press"
+   },
+   {
+    "id": "25",
+    "slug": "incline-chest-press",
+    "name": "Incline Chest Press"
+   },
+   {
+    "id": "26",
+    "slug": "lateral-raise",
+    "name": "Lateral Raise"
+   },
+   {
+    "id": "28",
+    "slug": "step-up",
+    "name": "Step Up"
+   },
+   {
+    "id": "29",
+    "slug": "wrist-curl-extension",
+    "name": "Wrist Curl Extension"
+   },
+   {
+    "id": "30",
+    "slug": "wrist-curl-flexion",
+    "name": "Wrist Curl Flexion"
+   },
+   {
+    "id": "31",
+    "slug": "wrist-supination-and-pronation",
+    "name": "Wrist Supination And Pronation"
+   },
+   {
+    "id": "32",
+    "slug": "front-plank",
+    "name": "Front Plank"
+   },
+   {
+    "id": "33",
+    "slug": "hip-hinge",
+    "name": "Hip Hinge"
+   },
+   {
+    "id": "34",
+    "slug": "incline-reverse-fly",
+    "name": "Incline Reverse Fly"
+   },
+   {
+    "id": "35",
+    "slug": "kneeling-lat-pulldown",
+    "name": "Kneeling Lat Pulldown"
+   },
+   {
+    "id": "36",
+    "slug": "lying-barbell-triceps-extensions",
+    "name": "Lying Barbell Triceps Extensions"
+   },
+   {
+    "id": "37",
+    "slug": "lying-pullovers",
+    "name": "Lying Pullovers"
+   },
+   {
+    "id": "38",
+    "slug": "side-lying-hip-abduction",
+    "name": "Side Lying Hip Abduction"
+   },
+   {
+    "id": "39",
+    "slug": "side-lying-hip-adduction",
+    "name": "Side Lying Hip Adduction"
+   },
+   {
+    "id": "40",
+    "slug": "medicine-ball-push-ups",
+    "name": "Medicine Ball Push Ups"
+   },
+   {
+    "id": "41",
+    "slug": "push-up",
+    "name": "Push Up"
+   },
+   {
+    "id": "42",
+    "slug": "push-up-with-single-leg-raise",
+    "name": "Push Up With Single Leg Raise"
+   },
+   {
+    "id": "43",
+    "slug": "seated-shoulder-press",
+    "name": "Seated Shoulder Press"
+   },
+   {
+    "id": "44",
+    "slug": "seated-biceps-curl",
+    "name": "Seated Biceps Curl"
+   },
+   {
+    "id": "45",
+    "slug": "seated-overhead-press",
+    "name": "Seated Overhead Press"
+   },
+   {
+    "id": "46",
+    "slug": "seated-high-back-row",
+    "name": "Seated High Back Row"
+   },
+   {
+    "id": "47",
+    "slug": "seated-medicine-ball-trunk-rotations",
+    "name": "Seated Medicine Ball Trunk Rotations"
+   },
+   {
+    "id": "48",
+    "slug": "seated-row",
+    "name": "Seated Row"
+   },
+   {
+    "id": "49",
+    "slug": "glute-bridge",
+    "name": "Glute Bridge"
+   },
+   {
+    "id": "50",
+    "slug": "side-lunge",
+    "name": "Side Lunge"
+   },
+   {
+    "id": "51",
+    "slug": "calf-raises",
+    "name": "Calf Raises"
+   },
+   {
+    "id": "52",
+    "slug": "crunch",
+    "name": "Crunch"
+   },
+   {
+    "id": "53",
+    "slug": "contralateral-limb-raises",
+    "name": "Contralateral Limb Raises"
+   },
+   {
+    "id": "54",
+    "slug": "front-raise",
+    "name": "Front Raise"
+   },
+   {
+    "id": "55",
+    "slug": "triceps-kickback",
+    "name": "Triceps Kickback"
+   },
+   {
+    "id": "59",
+    "slug": "stability-ball-hamstring-curl",
+    "name": "Stability Ball Hamstring Curl"
+   },
+   {
+    "id": "60",
+    "slug": "stability-ball-knee-tucks",
+    "name": "Stability Ball Knee Tucks"
+   },
+   {
+    "id": "61",
+    "slug": "stability-ball-pikes",
+    "name": "Stability Ball Pikes"
+   },
+   {
+    "id": "62",
+    "slug": "stability-ball-prone-walkout",
+    "name": "Stability Ball Prone Walkout"
+   },
+   {
+    "id": "63",
+    "slug": "stability-ball-push-up",
+    "name": "Stability Ball Push Up"
+   },
+   {
+    "id": "64",
+    "slug": "stability-ball-reverse-extensions",
+    "name": "Stability Ball Reverse Extensions"
+   },
+   {
+    "id": "65",
+    "slug": "russian-twist",
+    "name": "Russian Twist"
+   },
+   {
+    "id": "67",
+    "slug": "stability-ball-shoulder-stabilization",
+    "name": "Stability Ball Shoulder Stabilization"
+   },
+   {
+    "id": "68",
+    "slug": "stability-ball-sit-ups-crunches",
+    "name": "Stability Ball Sit Ups Crunches"
+   },
+   {
+    "id": "69",
+    "slug": "stability-ball-wall-squats",
+    "name": "Stability Ball Wall Squats"
+   },
+   {
+    "id": "70",
+    "slug": "bicep-curl",
+    "name": "Bicep Curl"
+   },
+   {
+    "id": "71",
+    "slug": "standing-shoulder-press",
+    "name": "Standing Shoulder Press"
+   },
+   {
+    "id": "72",
+    "slug": "shrug",
+    "name": "Shrug"
+   },
+   {
+    "id": "73",
+    "slug": "standing-calf-raises-wall",
+    "name": "Standing Calf Raises Wall"
+   },
+   {
+    "id": "74",
+    "slug": "triceps-extension",
+    "name": "Triceps Extension"
+   },
+   {
+    "id": "75",
+    "slug": "standing-shrug",
+    "name": "Standing Shrug"
+   },
+   {
+    "id": "76",
+    "slug": "reverse-crunch",
+    "name": "Reverse Crunch"
+   },
+   {
+    "id": "77",
+    "slug": "trx-reg-atomic-push-up",
+    "name": "Trx Reg Atomic Push Up"
+   },
+   {
+    "id": "78",
+    "slug": "trx-reg-biceps-curl",
+    "name": "Trx Reg Biceps Curl"
+   },
+   {
+    "id": "79",
+    "slug": "trx-reg-front-rollout",
+    "name": "Trx Reg Front Rollout"
+   },
+   {
+    "id": "80",
+    "slug": "trx-reg-overhead-triceps-extension",
+    "name": "Trx Reg Overhead Triceps Extension"
+   },
+   {
+    "id": "81",
+    "slug": "trx-reg-side-straddle-golf-swings",
+    "name": "Trx Reg Side Straddle Golf Swings"
+   },
+   {
+    "id": "82",
+    "slug": "trx-reg-assisted-cross-over-lunge-with-arm-raise",
+    "name": "Trx Reg Assisted Cross Over Lunge With Arm Raise"
+   },
+   {
+    "id": "83",
+    "slug": "trx-reg-assisted-side-lunge-with-arm-raise",
+    "name": "Trx Reg Assisted Side Lunge With Arm Raise"
+   },
+   {
+    "id": "84",
+    "slug": "trx-reg-back-row",
+    "name": "Trx Reg Back Row"
+   },
+   {
+    "id": "85",
+    "slug": "trx-reg-chest-press",
+    "name": "Trx Reg Chest Press"
+   },
+   {
+    "id": "86",
+    "slug": "trx-reg-hamstrings-curl",
+    "name": "Trx Reg Hamstrings Curl"
+   },
+   {
+    "id": "87",
+    "slug": "trx-reg-suspended-knee-tucks",
+    "name": "Trx Reg Suspended Knee Tucks"
+   },
+   {
+    "id": "88",
+    "slug": "trx-reg-suspended-pike",
+    "name": "Trx Reg Suspended Pike"
+   },
+   {
+    "id": "89",
+    "slug": "trx-reg-suspended-push-up",
+    "name": "Trx Reg Suspended Push Up"
+   },
+   {
+    "id": "90",
+    "slug": "trx-reg-hip-press",
+    "name": "Trx Reg Hip Press"
+   },
+   {
+    "id": "91",
+    "slug": "trx-reg-single-arm-chest-press",
+    "name": "Trx Reg Single Arm Chest Press"
+   },
+   {
+    "id": "92",
+    "slug": "trx-reg-single-arm-row",
+    "name": "Trx Reg Single Arm Row"
+   },
+   {
+    "id": "93",
+    "slug": "trx-reg-suspended-lunge",
+    "name": "Trx Reg Suspended Lunge"
+   },
+   {
+    "id": "95",
+    "slug": "forward-lunge-with-arm-drivers",
+    "name": "Forward Lunge With Arm Drivers"
+   },
+   {
+    "id": "96",
+    "slug": "glute-activation-lunges",
+    "name": "Glute Activation Lunges"
+   },
+   {
+    "id": "97",
+    "slug": "half-kneeling-hay-baler",
+    "name": "Half Kneeling Hay Baler"
+   },
+   {
+    "id": "99",
+    "slug": "side-plank-modified",
+    "name": "Side Plank Modified"
+   },
+   {
+    "id": "101",
+    "slug": "side-plank-with-straight-leg",
+    "name": "Side Plank With Straight Leg"
+   },
+   {
+    "id": "102",
+    "slug": "standing-trunk-rotation",
+    "name": "Standing Trunk Rotation"
+   },
+   {
+    "id": "104",
+    "slug": "standing-hip-adduction",
+    "name": "Standing Hip Adduction"
+   },
+   {
+    "id": "105",
+    "slug": "standing-hay-baler",
+    "name": "Standing Hay Baler"
+   },
+   {
+    "id": "107",
+    "slug": "standing-single-leg-cable-rotation",
+    "name": "Standing Single Leg Cable Rotation"
+   },
+   {
+    "id": "108",
+    "slug": "standing-wood-chop",
+    "name": "Standing Wood Chop"
+   },
+   {
+    "id": "109",
+    "slug": "dirty-dog",
+    "name": "Dirty Dog"
+   },
+   {
+    "id": "110",
+    "slug": "hip-rotations-push-up-position",
+    "name": "Hip Rotations Push Up Position"
+   },
+   {
+    "id": "111",
+    "slug": "forward-stepping-over-cones",
+    "name": "Forward Stepping Over Cones"
+   },
+   {
+    "id": "112",
+    "slug": "single-leg-stand",
+    "name": "Single Leg Stand"
+   },
+   {
+    "id": "114",
+    "slug": "single-leg-stand-with-reaches",
+    "name": "Single Leg Stand With Reaches"
+   },
+   {
+    "id": "115",
+    "slug": "box-jumps",
+    "name": "Box Jumps"
+   },
+   {
+    "id": "116",
+    "slug": "squat-jumps",
+    "name": "Squat Jumps"
+   },
+   {
+    "id": "117",
+    "slug": "bosu-sup-reg-sup-squat-jumps",
+    "name": "Bosu Sup Reg Sup Squat Jumps"
+   },
+   {
+    "id": "118",
+    "slug": "forward-cone-jumps",
+    "name": "Forward Cone Jumps"
+   },
+   {
+    "id": "119",
+    "slug": "bosu-sup-reg-sup-lateral-jumps",
+    "name": "Bosu Sup Reg Sup Lateral Jumps"
+   },
+   {
+    "id": "120",
+    "slug": "lateral-cone-jumps",
+    "name": "Lateral Cone Jumps"
+   },
+   {
+    "id": "121",
+    "slug": "supine-hollowing-with-lower-extremity-movements",
+    "name": "Supine Hollowing With Lower Extremity Movements"
+   },
+   {
+    "id": "122",
+    "slug": "supine-rotator-cuff",
+    "name": "Supine Rotator Cuff"
+   },
+   {
+    "id": "123",
+    "slug": "supine-shoulder-flexion",
+    "name": "Supine Shoulder Flexion"
+   },
+   {
+    "id": "124",
+    "slug": "supine-snow-angel-wipers-exercise",
+    "name": "Supine Snow Angel Wipers Exercise"
+   },
+   {
+    "id": "125",
+    "slug": "power-clean",
+    "name": "Power Clean"
+   },
+   {
+    "id": "126",
+    "slug": "single-arm-row",
+    "name": "Single Arm Row"
+   },
+   {
+    "id": "127",
+    "slug": "single-arm-single-leg-romanian-dead-lift",
+    "name": "Single Arm Single Leg Romanian Dead Lift"
+   },
+   {
+    "id": "128",
+    "slug": "kneeling-reverse-fly",
+    "name": "Kneeling Reverse Fly"
+   },
+   {
+    "id": "129",
+    "slug": "sumo-rotational-squats",
+    "name": "Sumo Rotational Squats"
+   },
+   {
+    "id": "131",
+    "slug": "prone-lying-hamstrings-curl",
+    "name": "Prone Lying Hamstrings Curl"
+   },
+   {
+    "id": "132",
+    "slug": "standing-hamstrings-curl",
+    "name": "Standing Hamstrings Curl"
+   },
+   {
+    "id": "133",
+    "slug": "standing-leg-extension",
+    "name": "Standing Leg Extension"
+   },
+   {
+    "id": "134",
+    "slug": "single-arm-medicine-ball-push-up",
+    "name": "Single Arm Medicine Ball Push Up"
+   },
+   {
+    "id": "135",
+    "slug": "bodyweight-squat",
+    "name": "Bodyweight Squat"
+   },
+   {
+    "id": "136",
+    "slug": "single-leg-squat",
+    "name": "Single Leg Squat"
+   },
+   {
+    "id": "137",
+    "slug": "standing-lunge-stretch",
+    "name": "Standing Lunge Stretch"
+   },
+   {
+    "id": "139",
+    "slug": "walking-lunges-with-twists",
+    "name": "Walking Lunges With Twists"
+   },
+   {
+    "id": "140",
+    "slug": "lunge-with-elbow-instep",
+    "name": "Lunge With Elbow Instep"
+   },
+   {
+    "id": "141",
+    "slug": "kneeling-lat-stretch-w-bench",
+    "name": "Kneeling Lat Stretch W Bench"
+   },
+   {
+    "id": "142",
+    "slug": "kneeling-hip-flexor-stretch",
+    "name": "Kneeling Hip Flexor Stretch"
+   },
+   {
+    "id": "143",
+    "slug": "lunge-with-overhead-press",
+    "name": "Lunge With Overhead Press"
+   },
+   {
+    "id": "144",
+    "slug": "inverted-flyers",
+    "name": "Inverted Flyers"
+   },
+   {
+    "id": "145",
+    "slug": "glute-bridge-single-leg-progression",
+    "name": "Glute Bridge Single Leg Progression"
+   },
+   {
+    "id": "146",
+    "slug": "supine-hip-flexor-stretch",
+    "name": "Supine Hip Flexor Stretch"
+   },
+   {
+    "id": "147",
+    "slug": "supine-dead-bug",
+    "name": "Supine Dead Bug"
+   },
+   {
+    "id": "148",
+    "slug": "supine-90-90-hip-rotator-stretch",
+    "name": "Supine 90 90 Hip Rotator Stretch"
+   },
+   {
+    "id": "149",
+    "slug": "side-lying-quadriceps-stretch",
+    "name": "Side Lying Quadriceps Stretch"
+   },
+   {
+    "id": "150",
+    "slug": "bear-crawl",
+    "name": "Bear Crawl"
+   },
+   {
+    "id": "152",
+    "slug": "standing-dorsi-flexion-calf-stretch",
+    "name": "Standing Dorsi Flexion Calf Stretch"
+   },
+   {
+    "id": "153",
+    "slug": "lying-hamstrings-curl",
+    "name": "Lying Hamstrings Curl"
+   },
+   {
+    "id": "154",
+    "slug": "seated-leg-press",
+    "name": "Seated Leg Press"
+   },
+   {
+    "id": "155",
+    "slug": "standing-hip-abduction",
+    "name": "Standing Hip Abduction"
+   },
+   {
+    "id": "158",
+    "slug": "seated-lat-pulldown",
+    "name": "Seated Lat Pulldown"
+   },
+   {
+    "id": "160",
+    "slug": "standing-chest-fly",
+    "name": "Standing Chest Fly"
+   },
+   {
+    "id": "161",
+    "slug": "standing-decline-cable-flyes",
+    "name": "Standing Decline Cable Flyes"
+   },
+   {
+    "id": "163",
+    "slug": "standing-incline-cable-flyes",
+    "name": "Standing Incline Cable Flyes"
+   },
+   {
+    "id": "165",
+    "slug": "seated-cable-press",
+    "name": "Seated Cable Press"
+   },
+   {
+    "id": "166",
+    "slug": "seated-decline-cable-press",
+    "name": "Seated Decline Cable Press"
+   },
+   {
+    "id": "167",
+    "slug": "seated-incline-cable-press",
+    "name": "Seated Incline Cable Press"
+   },
+   {
+    "id": "169",
+    "slug": "seated-high-back-rows",
+    "name": "Seated High Back Rows"
+   },
+   {
+    "id": "170",
+    "slug": "agility-ladder-lateral-shuffle",
+    "name": "Agility Ladder Lateral Shuffle"
+   },
+   {
+    "id": "171",
+    "slug": "t-drill",
+    "name": "T Drill"
+   },
+   {
+    "id": "172",
+    "slug": "multidirectional-ladder-drill",
+    "name": "Multidirectional Ladder Drill"
+   },
+   {
+    "id": "174",
+    "slug": "overhead-triceps-stretch",
+    "name": "Overhead Triceps Stretch"
+   },
+   {
+    "id": "175",
+    "slug": "forward-linear-ladder-drill",
+    "name": "Forward Linear Ladder Drill"
+   },
+   {
+    "id": "176",
+    "slug": "jump-and-reach",
+    "name": "Jump And Reach"
+   },
+   {
+    "id": "177",
+    "slug": "forward-linear-jumps",
+    "name": "Forward Linear Jumps"
+   },
+   {
+    "id": "178",
+    "slug": "overhead-medicine-ball-throws",
+    "name": "Overhead Medicine Ball Throws"
+   },
+   {
+    "id": "180",
+    "slug": "tuck-jump",
+    "name": "Tuck Jump"
+   },
+   {
+    "id": "181",
+    "slug": "lateral-shuffles",
+    "name": "Lateral Shuffles"
+   },
+   {
+    "id": "182",
+    "slug": "overhead-slams",
+    "name": "Overhead Slams"
+   },
+   {
+    "id": "183",
+    "slug": "seated-leg-extension",
+    "name": "Seated Leg Extension"
+   },
+   {
+    "id": "185",
+    "slug": "triceps-pushdowns",
+    "name": "Triceps Pushdowns"
+   },
+   {
+    "id": "187",
+    "slug": "seated-machine-close-grip-shoulder-press",
+    "name": "Seated Machine Close Grip Shoulder Press"
+   },
+   {
+    "id": "188",
+    "slug": "seated-chest-press",
+    "name": "Seated Chest Press"
+   },
+   {
+    "id": "189",
+    "slug": "seated-close-grip-chest-press",
+    "name": "Seated Close Grip Chest Press"
+   },
+   {
+    "id": "190",
+    "slug": "chin-ups",
+    "name": "Chin Ups"
+   },
+   {
+    "id": "191",
+    "slug": "pull-ups",
+    "name": "Pull Ups"
+   },
+   {
+    "id": "192",
+    "slug": "thomas-stretch",
+    "name": "Thomas Stretch"
+   },
+   {
+    "id": "195",
+    "slug": "kneeling-ta-stretch",
+    "name": "Kneeling Ta Stretch"
+   },
+   {
+    "id": "198",
+    "slug": "90-lat-stretch",
+    "name": "90 Lat Stretch"
+   },
+   {
+    "id": "199",
+    "slug": "standing-shoulder-extension",
+    "name": "Standing Shoulder Extension"
+   },
+   {
+    "id": "201",
+    "slug": "standing-gate-openers-frankensteins",
+    "name": "Standing Gate Openers Frankensteins"
+   },
+   {
+    "id": "202",
+    "slug": "lateral-neck-flexion",
+    "name": "Lateral Neck Flexion"
+   },
+   {
+    "id": "204",
+    "slug": "neck-flexion-and-extension",
+    "name": "Neck Flexion And Extension"
+   },
+   {
+    "id": "205",
+    "slug": "shoulder-packing",
+    "name": "Shoulder Packing"
+   },
+   {
+    "id": "206",
+    "slug": "lateral-over-unders",
+    "name": "Lateral Over Unders"
+   },
+   {
+    "id": "207",
+    "slug": "hexagon-drill",
+    "name": "Hexagon Drill"
+   },
+   {
+    "id": "208",
+    "slug": "seated-bent-knee-biceps-stretch",
+    "name": "Seated Bent Knee Biceps Stretch"
+   },
+   {
+    "id": "209",
+    "slug": "standing-chest-stretch",
+    "name": "Standing Chest Stretch"
+   },
+   {
+    "id": "210",
+    "slug": "seated-straddle-stretch",
+    "name": "Seated Straddle Stretch"
+   },
+   {
+    "id": "211",
+    "slug": "step-stretch",
+    "name": "Step Stretch"
+   },
+   {
+    "id": "212",
+    "slug": "seated-side-straddle-stretch",
+    "name": "Seated Side Straddle Stretch"
+   },
+   {
+    "id": "213",
+    "slug": "seated-toe-touches",
+    "name": "Seated Toe Touches"
+   },
+   {
+    "id": "214",
+    "slug": "seated-calf-stretch",
+    "name": "Seated Calf Stretch"
+   },
+   {
+    "id": "215",
+    "slug": "seated-straddle-with-side-reaches",
+    "name": "Seated Straddle With Side Reaches"
+   },
+   {
+    "id": "216",
+    "slug": "seated-butterfly-stretch",
+    "name": "Seated Butterfly Stretch"
+   },
+   {
+    "id": "218",
+    "slug": "reverse-slam",
+    "name": "Reverse Slam"
+   },
+   {
+    "id": "219",
+    "slug": "spinal-twist-with-a-push-pull-movement",
+    "name": "Spinal Twist With A Push Pull Movement"
+   },
+   {
+    "id": "221",
+    "slug": "forward-hurdle-run",
+    "name": "Forward Hurdle Run"
+   },
+   {
+    "id": "222",
+    "slug": "squat-jump",
+    "name": "Squat Jump"
+   },
+   {
+    "id": "223",
+    "slug": "side-lying-arm-rolls",
+    "name": "Side Lying Arm Rolls"
+   },
+   {
+    "id": "224",
+    "slug": "standing-ankle-mobilization",
+    "name": "Standing Ankle Mobilization"
+   },
+   {
+    "id": "225",
+    "slug": "standing-triangle-straddle-bends",
+    "name": "Standing Triangle Straddle Bends"
+   },
+   {
+    "id": "226",
+    "slug": "lateral-hurdle-run",
+    "name": "Lateral Hurdle Run"
+   },
+   {
+    "id": "227",
+    "slug": "childs-pose",
+    "name": "Childs Pose"
+   },
+   {
+    "id": "228",
+    "slug": "warrior-i",
+    "name": "Warrior I"
+   },
+   {
+    "id": "229",
+    "slug": "supine-spinal-twist-with-rib-grab-and-progressions",
+    "name": "Supine Spinal Twist With Rib Grab And Progressions"
+   },
+   {
+    "id": "230",
+    "slug": "single-leg-push-off",
+    "name": "Single Leg Push Off"
+   },
+   {
+    "id": "231",
+    "slug": "leg-crossover-stretch",
+    "name": "Leg Crossover Stretch"
+   },
+   {
+    "id": "232",
+    "slug": "supine-it-band-stretch",
+    "name": "Supine It Band Stretch"
+   },
+   {
+    "id": "234",
+    "slug": "cycled-split-squat-jump",
+    "name": "Cycled Split Squat Jump"
+   },
+   {
+    "id": "235",
+    "slug": "supine-hamstrings-stretch",
+    "name": "Supine Hamstrings Stretch"
+   },
+   {
+    "id": "236",
+    "slug": "barbell-jammers",
+    "name": "Barbell Jammers"
+   },
+   {
+    "id": "237",
+    "slug": "shoulder-stability-mobility-series-i-y-t-w-formations",
+    "name": "Shoulder Stability Mobility Series I Y T W Formations"
+   },
+   {
+    "id": "238",
+    "slug": "supine-reverse-marches",
+    "name": "Supine Reverse Marches"
+   },
+   {
+    "id": "241",
+    "slug": "supine-bicycle-crunches",
+    "name": "Supine Bicycle Crunches"
+   },
+   {
+    "id": "242",
+    "slug": "v-ups",
+    "name": "V Ups"
+   },
+   {
+    "id": "243",
+    "slug": "vertical-toe-touches",
+    "name": "Vertical Toe Touches"
+   },
+   {
+    "id": "244",
+    "slug": "upward-facing-dog",
+    "name": "Upward Facing Dog"
+   },
+   {
+    "id": "246",
+    "slug": "alternate-leg-push-off",
+    "name": "Alternate Leg Push Off"
+   },
+   {
+    "id": "247",
+    "slug": "spider-walks",
+    "name": "Spider Walks"
+   },
+   {
+    "id": "249",
+    "slug": "prone-scapular-shoulder-stabilization-series-i-y-t-w-o-formation",
+    "name": "Prone Scapular Shoulder Stabilization Series I Y T W O Formation"
+   },
+   {
+    "id": "250",
+    "slug": "sprinter-pulls",
+    "name": "Sprinter Pulls"
+   },
+   {
+    "id": "254",
+    "slug": "inchworms",
+    "name": "Inchworms"
+   },
+   {
+    "id": "257",
+    "slug": "plank-with-knee-drag",
+    "name": "Plank With Knee Drag"
+   },
+   {
+    "id": "258",
+    "slug": "mountain-climbers",
+    "name": "Mountain Climbers"
+   },
+   {
+    "id": "259",
+    "slug": "ckc-parascapular-exercises",
+    "name": "Ckc Parascapular Exercises"
+   },
+   {
+    "id": "263",
+    "slug": "v-sit-partner-rotations",
+    "name": "V Sit Partner Rotations"
+   },
+   {
+    "id": "264",
+    "slug": "medicine-ball-lunge-to-chest-pass",
+    "name": "Medicine Ball Lunge To Chest Pass"
+   },
+   {
+    "id": "265",
+    "slug": "partner-assisted-bodyweight-squats",
+    "name": "Partner Assisted Bodyweight Squats"
+   },
+   {
+    "id": "267",
+    "slug": "partner-standing-row-with-resistance-tubing",
+    "name": "Partner Standing Row With Resistance Tubing"
+   },
+   {
+    "id": "269",
+    "slug": "partner-tricep-extension",
+    "name": "Partner Tricep Extension"
+   },
+   {
+    "id": "270",
+    "slug": "quadruped-bent-knee-hip-extensions",
+    "name": "Quadruped Bent Knee Hip Extensions"
+   },
+   {
+    "id": "272",
+    "slug": "lateral-zig-zags",
+    "name": "Lateral Zig Zags"
+   },
+   {
+    "id": "273",
+    "slug": "modified-hurdler-s-stretch",
+    "name": "Modified Hurdler S Stretch"
+   },
+   {
+    "id": "286",
+    "slug": "power-push-down",
+    "name": "Power Push Down"
+   },
+   {
+    "id": "287",
+    "slug": "rotational-slam",
+    "name": "Rotational Slam"
+   },
+   {
+    "id": "288",
+    "slug": "squat",
+    "name": "Squat"
+   },
+   {
+    "id": "289",
+    "slug": "high-low-partner-see-saw",
+    "name": "High Low Partner See Saw"
+   },
+   {
+    "id": "290",
+    "slug": "walking-abduction",
+    "name": "Walking Abduction"
+   },
+   {
+    "id": "291",
+    "slug": "seated-crunch",
+    "name": "Seated Crunch"
+   },
+   {
+    "id": "292",
+    "slug": "tricep-extension",
+    "name": "Tricep Extension"
+   },
+   {
+    "id": "293",
+    "slug": "glute-press",
+    "name": "Glute Press"
+   },
+   {
+    "id": "294",
+    "slug": "calf-raise",
+    "name": "Calf Raise"
+   },
+   {
+    "id": "295",
+    "slug": "lateral-shoulder-raise",
+    "name": "Lateral Shoulder Raise"
+   },
+   {
+    "id": "296",
+    "slug": "supine-shoulder-roll",
+    "name": "Supine Shoulder Roll"
+   },
+   {
+    "id": "297",
+    "slug": "supine-suitcase-pass",
+    "name": "Supine Suitcase Pass"
+   },
+   {
+    "id": "298",
+    "slug": "prone-runner",
+    "name": "Prone Runner"
+   },
+   {
+    "id": "299",
+    "slug": "kneeling-abc-s",
+    "name": "Kneeling Abc S"
+   },
+   {
+    "id": "300",
+    "slug": "prone-abc-s",
+    "name": "Prone Abc S"
+   },
+   {
+    "id": "301",
+    "slug": "single-leg-hamstring-curl",
+    "name": "Single Leg Hamstring Curl"
+   },
+   {
+    "id": "303",
+    "slug": "side-plank",
+    "name": "Side Plank"
+   },
+   {
+    "id": "304",
+    "slug": "decline-plank",
+    "name": "Decline Plank"
+   },
+   {
+    "id": "305",
+    "slug": "v-twist",
+    "name": "V Twist"
+   },
+   {
+    "id": "306",
+    "slug": "burpee",
+    "name": "Burpee"
+   },
+   {
+    "id": "307",
+    "slug": "toe-taps",
+    "name": "Toe Taps"
+   },
+   {
+    "id": "308",
+    "slug": "pistol-squat",
+    "name": "Pistol Squat"
+   },
+   {
+    "id": "309",
+    "slug": "roll-out",
+    "name": "Roll Out"
+   },
+   {
+    "id": "310",
+    "slug": "reverse-bicep-curl",
+    "name": "Reverse Bicep Curl"
+   },
+   {
+    "id": "311",
+    "slug": "close-grip-bench-press",
+    "name": "Close Grip Bench Press"
+   },
+   {
+    "id": "312",
+    "slug": "hang-clean",
+    "name": "Hang Clean"
+   },
+   {
+    "id": "313",
+    "slug": "push-jerk",
+    "name": "Push Jerk"
+   },
+   {
+    "id": "314",
+    "slug": "snatch",
+    "name": "Snatch"
+   },
+   {
+    "id": "315",
+    "slug": "front-squat-to-overhead-press",
+    "name": "Front Squat To Overhead Press"
+   },
+   {
+    "id": "317",
+    "slug": "romanian-deadlift",
+    "name": "Romanian Deadlift"
+   },
+   {
+    "id": "318",
+    "slug": "hip-bridge",
+    "name": "Hip Bridge"
+   },
+   {
+    "id": "319",
+    "slug": "reverse-lunge",
+    "name": "Reverse Lunge"
+   },
+   {
+    "id": "320",
+    "slug": "plank-ups",
+    "name": "Plank Ups"
+   },
+   {
+    "id": "321",
+    "slug": "single-arm-plank",
+    "name": "Single Arm Plank"
+   },
+   {
+    "id": "322",
+    "slug": "standing-bicep-curl",
+    "name": "Standing Bicep Curl"
+   },
+   {
+    "id": "325",
+    "slug": "single-arm-single-leg-plank",
+    "name": "Single Arm Single Leg Plank"
+   },
+   {
+    "id": "327",
+    "slug": "push-up-with-staggered-hands",
+    "name": "Push Up With Staggered Hands"
+   },
+   {
+    "id": "328",
+    "slug": "lateral-crawls",
+    "name": "Lateral Crawls"
+   },
+   {
+    "id": "329",
+    "slug": "single-leg-romanian-deadlift",
+    "name": "Single Leg Romanian Deadlift"
+   },
+   {
+    "id": "330",
+    "slug": "high-plank-t-spine-rotation",
+    "name": "High Plank T Spine Rotation"
+   },
+   {
+    "id": "331",
+    "slug": "standing-crunch",
+    "name": "Standing Crunch"
+   },
+   {
+    "id": "332",
+    "slug": "standing-anti-rotation-press",
+    "name": "Standing Anti Rotation Press"
+   },
+   {
+    "id": "333",
+    "slug": "tricep-pressdown",
+    "name": "Tricep Pressdown"
+   },
+   {
+    "id": "334",
+    "slug": "straight-arm-pressdown",
+    "name": "Straight Arm Pressdown"
+   },
+   {
+    "id": "335",
+    "slug": "standing-row",
+    "name": "Standing Row"
+   },
+   {
+    "id": "336",
+    "slug": "high-row",
+    "name": "High Row"
+   },
+   {
+    "id": "338",
+    "slug": "single-arm-chest-press",
+    "name": "Single Arm Chest Press"
+   },
+   {
+    "id": "339",
+    "slug": "single-arm-rotational-press",
+    "name": "Single Arm Rotational Press"
+   },
+   {
+    "id": "340",
+    "slug": "kneeling-wood-chop",
+    "name": "Kneeling Wood Chop"
+   },
+   {
+    "id": "341",
+    "slug": "kneeling-hay-baler",
+    "name": "Kneeling Hay Baler"
+   },
+   {
+    "id": "342",
+    "slug": "pull-to-press",
+    "name": "Pull To Press"
+   },
+   {
+    "id": "343",
+    "slug": "side-plank-row",
+    "name": "Side Plank Row"
+   },
+   {
+    "id": "344",
+    "slug": "squat-to-row",
+    "name": "Squat To Row"
+   },
+   {
+    "id": "345",
+    "slug": "lunge-to-single-arm-row",
+    "name": "Lunge To Single Arm Row"
+   },
+   {
+    "id": "346",
+    "slug": "transverse-lunge-to-single-arm-row",
+    "name": "Transverse Lunge To Single Arm Row"
+   },
+   {
+    "id": "347",
+    "slug": "lateral-lunge-wood-chop",
+    "name": "Lateral Lunge Wood Chop"
+   },
+   {
+    "id": "348",
+    "slug": "anti-rotation-reverse-lunge",
+    "name": "Anti Rotation Reverse Lunge"
+   },
+   {
+    "id": "349",
+    "slug": "standing-rotational-chop",
+    "name": "Standing Rotational Chop"
+   },
+   {
+    "id": "350",
+    "slug": "single-leg-romanian-dead-lift",
+    "name": "Single Leg Romanian Dead Lift"
+   },
+   {
+    "id": "351",
+    "slug": "rotator-cuff-internal-rotation",
+    "name": "Rotator Cuff Internal Rotation"
+   },
+   {
+    "id": "352",
+    "slug": "rotator-cuff-external-rotation",
+    "name": "Rotator Cuff External Rotation"
+   },
+   {
+    "id": "353",
+    "slug": "reverse-fly",
+    "name": "Reverse Fly"
+   },
+   {
+    "id": "354",
+    "slug": "single-arm-lateral-raise",
+    "name": "Single Arm Lateral Raise"
+   },
+   {
+    "id": "355",
+    "slug": "renegade-row",
+    "name": "Renegade Row"
+   },
+   {
+    "id": "356",
+    "slug": "offset-single-arm-chest-press",
+    "name": "Offset Single Arm Chest Press"
+   },
+   {
+    "id": "357",
+    "slug": "squat-to-overhead-press",
+    "name": "Squat To Overhead Press"
+   },
+   {
+    "id": "358",
+    "slug": "suitcase-carry",
+    "name": "Suitcase Carry"
+   },
+   {
+    "id": "359",
+    "slug": "farmer-s-carry",
+    "name": "Farmer S Carry"
+   },
+   {
+    "id": "360",
+    "slug": "reverse-lunge-with-rotation",
+    "name": "Reverse Lunge With Rotation"
+   },
+   {
+    "id": "361",
+    "slug": "squat-to-overhead-raise",
+    "name": "Squat To Overhead Raise"
+   },
+   {
+    "id": "362",
+    "slug": "goblet-squat",
+    "name": "Goblet Squat"
+   },
+   {
+    "id": "363",
+    "slug": "lunge",
+    "name": "Lunge"
+   },
+   {
+    "id": "364",
+    "slug": "lateral-lunge",
+    "name": "Lateral Lunge"
+   },
+   {
+    "id": "365",
+    "slug": "transverse-lunge",
+    "name": "Transverse Lunge"
+   },
+   {
+    "id": "366",
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat"
+   },
+   {
+    "id": "367",
+    "slug": "elevated-glute-bridge",
+    "name": "Elevated Glute Bridge"
+   },
+   {
+    "id": "368",
+    "slug": "rotational-overhead-press",
+    "name": "Rotational Overhead Press"
+   },
+   {
+    "id": "369",
+    "slug": "rotational-uppercut",
+    "name": "Rotational Uppercut"
+   },
+   {
+    "id": "370",
+    "slug": "v-raise",
+    "name": "V Raise"
+   },
+   {
+    "id": "371",
+    "slug": "diagonal-raise",
+    "name": "Diagonal Raise"
+   },
+   {
+    "id": "374",
+    "slug": "simultaneous-waves",
+    "name": "Simultaneous Waves"
+   },
+   {
+    "id": "375",
+    "slug": "simultaneous-wave-with-reverse-lunges",
+    "name": "Simultaneous Wave With Reverse Lunges"
+   },
+   {
+    "id": "376",
+    "slug": "asynchronous-waves",
+    "name": "Asynchronous Waves"
+   },
+   {
+    "id": "377",
+    "slug": "lateral-waves",
+    "name": "Lateral Waves"
+   },
+   {
+    "id": "378",
+    "slug": "double-rotation-waves",
+    "name": "Double Rotation Waves"
+   },
+   {
+    "id": "380",
+    "slug": "pull-over-crunch",
+    "name": "Pull Over Crunch"
+   },
+   {
+    "id": "381",
+    "slug": "half-turkish-get-up",
+    "name": "Half Turkish Get Up"
+   },
+   {
+    "id": "382",
+    "slug": "figure-eight",
+    "name": "Figure Eight"
+   },
+   {
+    "id": "383",
+    "slug": "clean-and-press",
+    "name": "Clean And Press"
+   },
+   {
+    "id": "384",
+    "slug": "double-push-press",
+    "name": "Double Push Press"
+   },
+   {
+    "id": "386",
+    "slug": "high-windmill",
+    "name": "High Windmill"
+   },
+   {
+    "id": "387",
+    "slug": "low-windmill",
+    "name": "Low Windmill"
+   },
+   {
+    "id": "388",
+    "slug": "turkish-get-up",
+    "name": "Turkish Get Up"
+   },
+   {
+    "id": "390",
+    "slug": "waiter-s-carry",
+    "name": "Waiter S Carry"
+   },
+   {
+    "id": "391",
+    "slug": "swing",
+    "name": "Swing"
+   },
+   {
+    "id": "392",
+    "slug": "single-arm-swing",
+    "name": "Single Arm Swing"
+   },
+   {
+    "id": "393",
+    "slug": "single-arm-overhead-squat",
+    "name": "Single Arm Overhead Squat"
+   },
+   {
+    "id": "394",
+    "slug": "halo",
+    "name": "Halo"
+   },
+   {
+    "id": "395",
+    "slug": "single-arm-overhead-press",
+    "name": "Single Arm Overhead Press"
+   },
+   {
+    "id": "396",
+    "slug": "bottom-up-press",
+    "name": "Bottom Up Press"
+   }
+  ]
+ },
+ "nsca": {
+  "source": "https://us.humankinetics.com/products/exercise-technique-manual-for-resistance-training-4th-edition-online-ce-course-with-ebook（目录）",
+  "edition": "Exercise Technique Manual for Resistance Training, 4th Edition (NSCA / Human Kinetics)",
+  "count": 98,
+  "exercises": [
+   "Power Snatch",
+   "Power Snatch From Blocks",
+   "Hang Power Snatch",
+   "One-Arm Dumbbell Snatch",
+   "Muscle Snatch",
+   "Power Clean",
+   "Hang Power Clean",
+   "Dumbbell Hang Power Clean",
+   "Push Press",
+   "Dumbbell Hang Power Clean to Push Press",
+   "Push Jerk",
+   "Split Jerk",
+   "Front Squat",
+   "Back Squat",
+   "Romanian Deadlift (RDL)",
+   "Deadlift",
+   "Hip Sled (Machine)",
+   "Seated Leg Press (Machine)",
+   "Step-Up",
+   "Forward Step Lunge",
+   "Glute Ham Raise",
+   "Barbell Hip Thrust",
+   "Single-Leg Dumbbell Hip Thrust",
+   "Single-Leg (Pistol) Squat",
+   "Nordic Hamstring Curl",
+   "Stiff-Leg Deadlift",
+   "Good Morning",
+   "Leg (Knee) Extension (Machine)",
+   "Seated Leg (Knee) Curl (Machine)",
+   "Lying Leg (Knee) Curl (Machine)",
+   "Seated Calf (Heel) Raise (Machine)",
+   "Standing Calf (Heel) Raise (Machine)",
+   "Flat Barbell Bench Press",
+   "Incline Barbell Bench Press",
+   "Decline Barbell Bench Press",
+   "Flat Dumbbell Bench Press",
+   "Incline Dumbbell Bench Press",
+   "Decline Dumbbell Bench Press",
+   "Vertical Chest Press (Machine)",
+   "Pec Deck (Machine)",
+   "Flat Dumbbell Fly",
+   "Incline Dumbbell Fly",
+   "Decline Dumbbell Fly",
+   "Cable Crossover (Machine)",
+   "Lat Pulldown (Machine)",
+   "Bent-Over Row",
+   "One-Arm Dumbbell Row",
+   "Low-Pulley Seated Row (Machine)",
+   "Seated Row (Machine)",
+   "Face Pull (Machine)",
+   "Barbell Pull-Over",
+   "Dumbbell Pull-Over",
+   "Straight-Arm Lat Pulldown (Machine)",
+   "Shoulder Press (Machine)",
+   "Seated Barbell Shoulder Press",
+   "Seated Dumbbell Shoulder Press",
+   "Upright Row",
+   "Lateral Shoulder Raise",
+   "Bent-Over Lateral Raise",
+   "Front Shoulder Raise",
+   "Prone T’s, Y’s, and I’s",
+   "Barbell Biceps Curl",
+   "EZ-Bar Biceps Curl",
+   "Hammer Curl",
+   "Dumbbell Alternating Curl",
+   "Lying Barbell Triceps Extension",
+   "Triceps Pushdown (Machine)",
+   "Overhead Triceps Extension",
+   "Wrist Curl",
+   "Wrist Extension",
+   "Reverse Curl",
+   "Curl-Up",
+   "Abdominal Crunch",
+   "Front Plank",
+   "Side Plank",
+   "Stability Ball Pike",
+   "Stability Ball Jackknife",
+   "Abdominal Crunch (Machine)",
+   "Stability Ball Abdominal Crunch",
+   "Stability Ball Reverse Back Extension",
+   "Stability Ball Rollout",
+   "Roman Chair Back Extension",
+   "Pallof Press (Machine)",
+   "Woodchop (Machine)",
+   "Russian Twist",
+   "Two-Arm Kettlebell Swing",
+   "Bulgarian Squat",
+   "Single-Leg Kettlebell Romanian Deadlift",
+   "Turkish Get-Up",
+   "One-Arm Kettlebell Clean",
+   "One-Arm Kettlebell Press",
+   "Kettlebell Front Squat",
+   "Stability Ball Bridge to Curl",
+   "Dumbbell Renegade Row",
+   "Landmine Shoulder Press",
+   "Landmine Row",
+   "Sled Push",
+   "Medicine Ball or Slam Ball Slam"
+  ]
+ }
+}
