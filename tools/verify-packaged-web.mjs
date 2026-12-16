@@ -5,7 +5,7 @@
  *
  * 思路：把 APK 里的 assets/www 原样取出来，用本地静态服务托管，
  *       再用无头 Edge 打开，检查：
- *         · 21 块肌肉 / 1295 个动作都加载出来
+ *         · 21 块肌肉 / 1324 个动作都加载出来
  *         · 3D 人体（WebGL）能渲染
  *         · 点肌肉能出动作、能加入计划并写进 localStorage
  *         · 没有任何资源 404/500（打包没漏文件）
@@ -181,8 +181,19 @@ try {
     }
     throw new Error('页面数据未加载');
   })();
-  check('动作库 1295 个', counts.ex === 1295, String(counts.ex));
+  check('动作库 1324 个', counts.ex === 1324, String(counts.ex));
   check('肌肉 21 块', counts.mu === 21, String(counts.mu));
+
+  const srcInfo = await cdp.eval(`fetch('assets/data/exercises.json').then(r => r.json()).then(list => ({
+    total: list.length,
+    withSource: list.filter(e => e.source && e.source.dataset && e.source.attribution
+      && e.source.levelFrom && e.source.techniqueFrom).length,
+    cardio: list.filter(e => e.bodyPart === 'cardio').length
+  }))`);
+  check('每个动作都带来源（数据集/版权/难度来源/技术要点）',
+    srcInfo.total === 1324 && srcInfo.withSource === 1324,
+    srcInfo.withSource + ' / ' + srcInfo.total);
+  check('已补齐 29 个有氧动作', srcInfo.cardio === 29, String(srcInfo.cardio));
 
   await sleep(2500);
   check('3D 人体渲染（WebGL canvas）',

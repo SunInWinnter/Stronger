@@ -87,7 +87,7 @@ check('热身库 assets/www/assets/data/warmups.json', has('assets/www/assets/da
 check('3D 人体 assets/www/assets/models/body.bin', has('assets/www/assets/models/body.bin'));
 
 const gifs = entries.filter((e) => e.startsWith('assets/www/assets/gifs/') && e.endsWith('.gif'));
-check('全部 1295 个动作动图', gifs.length === 1295, gifs.length + ' 个');
+check('全部 1324 个动作动图', gifs.length === 1324, gifs.length + ' 个');
 
 /* ---------- 3. 不得打包用户数据 ---------- */
 const leaked = entries.filter((e) =>

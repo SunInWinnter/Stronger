@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff4d4d'/%3E%3Ctext x='32' y='46' font-size='38' font-weight='700' font-family='system-ui,sans-serif' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <title>Stronger · 肌肉动作库</title>
-<link rel="stylesheet" href="assets/css/app.css?v=0.2.1">
+<link rel="stylesheet" href="assets/css/app.css?v=0.2.4">
 </head>
 <body>
 
@@ -59,7 +59,7 @@
     <p class="hint">
       <b>按住拖动可 360° 左右旋转</b>这具 3D 人体（只绕纵轴左右转，不会上下翻转），转到背面选择后侧肌肉（双击或点右上角按钮直接翻面）；
       点击<b>白色标签</b>或直接点<b>身体上的肌肉块</b>选择，可多选，<b>选中部位变红</b>，再次点击取消。
-      只选一块肌肉时展示<b>单一动作</b>，选择多块时展示<b>复合动作</b>。
+      <b>不选肌肉也没关系</b>：切到「看动作」就能按部位（胸 / 肩 / 腿 / 背 / 手臂 / 核心 / 有氧）直接挑动作、加进计划。
     </p>
 
     <div class="anatomy-wrap">
@@ -82,6 +82,7 @@
       </div>
     </div>
     <div class="filter-bars" id="filterBars">
+      <div class="fgroup"><span class="chip-bar-label">部位：</span><span class="fchips" id="fPartChips"></span></div>
       <div class="fgroup"><span class="chip-bar-label">难度：</span><span class="fchips" id="fLevelChips"></span></div>
       <div class="fgroup"><span class="chip-bar-label">类型：</span><span class="fchips" id="fTypeChips"></span></div>
       <div class="fgroup"><span class="chip-bar-label">器械：</span><span class="fchips" id="eqChips"></span></div>
@@ -90,6 +91,11 @@
     <div class="result-head" id="resultHead"></div>
     <div class="exercise-list" id="exerciseList"></div>
     <div class="load-hint" id="loadHint" hidden></div>
+    <div class="src-note" id="srcNote">
+      动作数据与动图：Gym Visual（exercises-dataset · © Gym Visual — gymvisual.com）<br>
+      难度 / 类型：free-exercise-db 或 Stronger 规则推断　·　技术要点：Stronger 编写（参考 ACE Fitness Exercise Library 与 NSCA《Exercise Technique Manual for Resistance Training》）<br>
+      点开任意动作看详情，底部会显示该动作的完整来源。
+    </div>
   </section>
 </main>
 
@@ -200,9 +206,9 @@
 <!-- 轻提示 -->
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
-<script src="assets/vendor/three.min.js?v=0.2.1"></script>
-<script src="assets/js/store.js?v=0.2.1"></script>
-<script src="assets/js/figure3d.js?v=0.2.1"></script>
-<script src="assets/js/app.js?v=0.2.1"></script>
+<script src="assets/vendor/three.min.js?v=0.2.4"></script>
+<script src="assets/js/store.js?v=0.2.4"></script>
+<script src="assets/js/figure3d.js?v=0.2.4"></script>
+<script src="assets/js/app.js?v=0.2.4"></script>
 </body>
 </html>

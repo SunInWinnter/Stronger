@@ -2128,3 +2128,39 @@ body.dnd-on .mini-ex { cursor: grabbing; }
 @media (min-width: 701px) {
   .ex-card { contain-intrinsic-size: auto 104px; }
 }
+
+/* 看动作页：已选肌肉的 tag 可点（点击取消），旁边还有「取消选择」按钮 */
+.result-head .tag.sel-tag {
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.result-head .tag.sel-tag:hover {
+  background: rgba(255, 77, 77, .2);
+  border-color: rgba(255, 77, 77, .6);
+  color: #ffd2d2;
+}
+.result-head .m-inline {
+  margin-left: 6px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 700px) {
+  .muscle-pick { margin: 8px 10px; padding: 9px 10px; }
+  .mp-group { padding: 5px 13px; font-size: 12.5px; }
+  .mp-chip { padding: 6px 12px; font-size: 12.5px; }
+}
+
+/* 动作来源说明 */
+.src-note {
+  flex: 0 0 auto;
+  padding: 10px 16px 18px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--fg-mute);
+  border-top: 1px solid var(--line-soft);
+}
+.result-head .m-inline { font-size: 11.5px; }
+.m-source { border-top: 1px dashed var(--line-soft); }
+.m-source .src-links { font-size: 11px; color: var(--fg-mute); word-break: break-all; }

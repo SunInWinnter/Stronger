@@ -345,7 +345,7 @@ async function main() {
       const b = document.querySelector('#statMuscle');
       return a && b && +a.textContent > 1000 ? { ex: +a.textContent, mu: +b.textContent } : null;
     })()`), 20000);
-    check('动作库已加载', loaded.ex === 1295, '动作 ' + loaded.ex);
+    check('动作库已加载', loaded.ex === 1324, '动作 ' + loaded.ex);
     check('肌肉数正确', loaded.mu === 21, '肌肉 ' + loaded.mu);
     await sleep(2500);
     await cdp.shot(path.join(OUT, '01-desktop-home.png'));
@@ -1053,6 +1053,204 @@ async function main() {
     await sleep(500);
     check('手机端能直接加动作进计划', addedMob &&
       await cdp.eval(`!!document.querySelector('#exerciseList .add-btn.added')`));
+
+    console.log('\n== 11a2. 新手友好：部位筛选 / 取消肌肉 / 不选肌肉也能看动作 ==');
+
+    const headText = await cdp.eval(`document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim()`);
+    check('动作列表不再显示「单一动作模式 / 复合动作模式」',
+      !/单一动作|复合动作模式|真复合/.test(headText), headText.slice(0, 70));
+
+    // 看动作页：已选肌肉标签可以点 × 取消
+    const tagRemove = await cdp.eval(`(() => {
+      const t = document.querySelector('#resultHead .tag.sel-tag');
+      if (!t) return false;
+      t.click();
+      return true;
+    })()`);
+    await sleep(800);
+    const afterTagRemove = await cdp.eval(`(() => ({
+      tags: document.querySelectorAll('#resultHead .tag.sel-tag').length,
+      head: document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim().slice(0, 70),
+      mtab: document.querySelector('#pageTrain').dataset.mtab
+    }))()`);
+    check('看动作页点已选肌肉标签即可取消', tagRemove && afterTagRemove.tags === 0, afterTagRemove.head);
+    check('取消后仍留在「看动作」页', afterTagRemove.mtab === 'actions', afterTagRemove.mtab);
+
+    // 不选肌肉也能看全部动作并直接加入计划
+    const allNoSel = await cdp.eval(`(() => ({
+      head: document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim(),
+      cards: document.querySelectorAll('#exerciseList .ex-card').length,
+      hasAdd: !!document.querySelector('#exerciseList .add-btn')
+    }))()`);
+    check('不选肌肉时显示全部动作',
+      /共 1324 个动作/.test(allNoSel.head) && allNoSel.cards > 0, allNoSel.head.slice(0, 70));
+    check('不选肌肉时也能点 ＋ 加入计划', allNoSel.hasAdd);
+
+    const filterPart = async (name) => {
+      const ok = await cdp.eval(`(() => {
+        const b = [...document.querySelectorAll('#fPartChips .eq-chip')]
+          .find(x => x.textContent.trim() === ${JSON.stringify(name)});
+        if (b) b.click();
+        return !!b;
+      })()`);
+      await sleep(700);
+      return ok;
+    };
+    const partShoulders = await filterPart('肩');
+    const shouldersHead = await cdp.eval(`document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim()`);
+    check('部位筛选「肩」可用（143 个）',
+      partShoulders && /共 143 个动作/.test(shouldersHead), shouldersHead.slice(0, 60));
+    await filterPart('胸');
+    const chestHead = await cdp.eval(`document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim()`);
+    check('部位筛选「胸」可用（163 个）', /共 163 个动作/.test(chestHead), chestHead.slice(0, 60));
+    await filterPart('有氧');
+    const cardioHead = await cdp.eval(`document.querySelector('#resultHead').textContent.replace(/\\s+/g, ' ').trim()`);
+    check('部位筛选「有氧」可用（29 个）', /共 29 个动作/.test(cardioHead), cardioHead.slice(0, 60));
+    await filterPart('全部');
+
+    // 动作详情里显示来源
+    await cdp.eval(`(() => { const c = document.querySelector('#exerciseList .ex-card'); if (c) c.click(); return !!c; })()`);
+    await sleep(600);
+    const srcText = await cdp.eval(`document.querySelector('#modalBody').textContent.replace(/\\s+/g, ' ')`);
+    check('动作详情里显示来源（Gym Visual · exercises-dataset · ACE/NSCA 技术要点）',
+      /来源/.test(srcText) && /Gym Visual/.test(srcText) && /exercises-dataset/.test(srcText)
+      && /ACE Fitness/.test(srcText) && /NSCA/.test(srcText),
+      srcText.slice(-180));
+    await cdp.eval(`document.querySelector('#modal [data-close]').click()`);
+    await sleep(300);
+
+    // 选肌肉页已移除「按部位选肌肉」区块（部位筛选保留在看动作页）
+    const pickerGone = await cdp.eval(`!document.querySelector('#musclePick, #mpGroups, #mpList')`);
+    check('选肌肉页已移除「按部位选肌肉」区块', pickerGone);
+
+    // 仍可从 3D 人体图选肩部（三角肌）→ 自动切到看动作
+    await clickByText(cdp, '#figHost .flab', '三角肌');
+    await sleep(900);
+    const selectedShoulder = await cdp.eval(`(() => ({
+      tags: [...document.querySelectorAll('#resultHead .tag.sel-tag')].map(x => x.textContent.trim()),
+      mtab: document.querySelector('#pageTrain').dataset.mtab
+    }))()`);
+    check('仍能从人体图选中肩部（三角肌）并切到看动作',
+      selectedShoulder.tags.some(t => /三角肌/.test(t)) && selectedShoulder.mtab === 'actions',
+      selectedShoulder.tags.join(' / '));
+
+    await cdp.eval(`(() => {
+      const b = [...document.querySelectorAll('#resultHead .m-inline')].find(x => /取消选择/.test(x.textContent));
+      if (b) b.click();
+      return !!b;
+    })()`);
+    await sleep(700);
+    const afterCancel = await cdp.eval(`document.querySelectorAll('#resultHead .tag.sel-tag').length`);
+    check('「取消选择」按钮清空全部已选肌肉', afterCancel === 0, afterCancel + ' 个');
+
+    // 还原：部位回到「全部」，重新选胸大肌并回到看动作
+    await filterPart('全部');
+    await clickByText(cdp, '#figHost .flab', '胸大肌');
+    await sleep(700);
+    await cdp.eval(`document.querySelector('#trainTabs .m-tab[data-tab="actions"]').click()`);
+    await sleep(400);
+
+    console.log('\n== 11a3. 待选池移除/分配后，看动作卡片勾选同步 ==');
+    const pickId = await cdp.eval(`(() => {
+      const cards = [...document.querySelectorAll('#exerciseList .ex-card')];
+      const c = cards.find(x => { const b = x.querySelector('.add-btn'); return b && !b.classList.contains('added'); });
+      if (!c) return null;
+      c.querySelector('.add-btn').click();
+      return c.dataset.id;
+    })()`);
+    await sleep(400);
+    const addedState = await cdp.eval(`(() => {
+      const c = [...document.querySelectorAll('#exerciseList .ex-card')].find(x => x.dataset.id === ${JSON.stringify(pickId)});
+      return c ? c.querySelector('.add-btn').classList.contains('added') : null;
+    })()`);
+    check('点 ＋ 后卡片显示已勾选（✓）', !!pickId && addedState === true, String(pickId));
+
+    const btnState = async () => cdp.eval(`(() => {
+      const c = [...document.querySelectorAll('#exerciseList .ex-card')].find(x => x.dataset.id === ${JSON.stringify(pickId)});
+      const b = c && c.querySelector('.add-btn');
+      return b ? { added: b.classList.contains('added'), text: b.textContent.trim() } : null;
+    })()`);
+
+    // 去计划页从待选池移除
+    await clickByText(cdp, '.rail-btn', '训练计划');
+    await sleep(600);
+    const inPoolBefore = await cdp.eval(`!!document.querySelector('#poolStrip .mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]')`);
+    await cdp.eval(`(() => {
+      const card = document.querySelector('#poolStrip .mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]');
+      if (!card) return false;
+      const x = card.querySelector('.mini-ex-x');
+      if (x) x.click();
+      return !!x;
+    })()`);
+    await sleep(500);
+    const inPoolAfter = await cdp.eval(`!!document.querySelector('#poolStrip .mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]')`);
+    check('能从待选池移除动作', inPoolBefore && !inPoolAfter, 'inPool ' + inPoolBefore + ' -> ' + inPoolAfter);
+
+    await clickByText(cdp, '.rail-btn', '锻炼说明');
+    await sleep(500);
+    await cdp.eval(`document.querySelector('#trainTabs .m-tab[data-tab="actions"]').click()`);
+    await sleep(500);
+    const afterRemove = await btnState();
+    check('待选池移除后，看动作卡片恢复未勾选（＋）',
+      afterRemove && afterRemove.added === false && afterRemove.text === '＋',
+      JSON.stringify(afterRemove));
+
+    // 再加回待选池 → 分配到周一 → 卡片同样应恢复未勾选
+    await cdp.eval(`(() => {
+      const c = [...document.querySelectorAll('#exerciseList .ex-card')].find(x => x.dataset.id === ${JSON.stringify(pickId)});
+      if (c) c.querySelector('.add-btn').click();
+      return !!c;
+    })()`);
+    await sleep(400);
+    await clickByText(cdp, '.rail-btn', '训练计划');
+    await sleep(600);
+    await cdp.eval(`(() => {
+      const card = document.querySelector('#poolStrip .mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]');
+      if (!card) return false;
+      const mv = card.querySelector('.mini-ex-move');
+      if (mv) mv.click();
+      return !!mv;
+    })()`);
+    await sleep(300);
+    await cdp.eval(`(() => {
+      const b = [...document.querySelectorAll('#movePop .pop-item')].find(x => x.textContent.trim() === '周一');
+      if (b) b.click();
+      return !!b;
+    })()`);
+    await sleep(500);
+    await clickByText(cdp, '.rail-btn', '锻炼说明');
+    await sleep(500);
+    await cdp.eval(`document.querySelector('#trainTabs .m-tab[data-tab="actions"]').click()`);
+    await sleep(500);
+    const afterAssign = await btnState();
+    check('待选池分配到周一后，看动作卡片恢复未勾选（＋）',
+      afterAssign && afterAssign.added === false && afterAssign.text === '＋',
+      JSON.stringify(afterAssign));
+
+    // 清理：把刚才放进周一的动作移出计划，避免影响后续用例
+    await clickByText(cdp, '.rail-btn', '训练计划');
+    await sleep(600);
+    await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周一');
+      if (!col) return false;
+      if (!col.querySelector('.mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]')) {
+        const h = col.querySelector('.day-head');
+        if (h) h.click();
+      }
+      return true;
+    })()`);
+    await sleep(400);
+    await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周一');
+      const card = col && col.querySelector('.mini-ex[data-id="' + ${JSON.stringify(pickId)} + '"]');
+      if (!card) return false;
+      const x = card.querySelector('.mini-ex-x');
+      if (x) x.click();
+      return !!x;
+    })()`);
+    await sleep(400);
+    await clickByText(cdp, '.rail-btn', '锻炼说明');
+    await sleep(400);
 
     console.log('\n== 11b. 手机端记录弹窗排版（力量行 / 有氧行）==');
     await clickByText(cdp, '.rail-btn', '训练计划');
