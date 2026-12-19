@@ -11,7 +11,7 @@
 
   var DATA = { muscles: null, exercises: null, warmups: null };
 
-  var APP_VERSION = '0.2.4';
+  var APP_VERSION = '0.2.8';
 
   var state = {
     selected: new Set(),
@@ -1040,30 +1040,60 @@
     return best ? { key: best, plan: state.plans[best] } : null;
   }
 
+  /* 动作库里有氧动作（mechanic=cardio /「有氧动作」）判断；有氧记录只记分钟 */
+  var cardioIdMap = null;
+  function isCardioId(id) {
+    if (!cardioIdMap) {
+      cardioIdMap = {};
+      (DATA.exercises || []).forEach(function (e) {
+        if (e && (e.mechanic === 'cardio' || e.mechanicZh === '有氧动作')) cardioIdMap[e.id] = 1;
+      });
+    }
+    return !!cardioIdMap[id];
+  }
+  function isCardioItem(x) {
+    return !!(x && (isCardioId(x.id) || x.mechanic === 'cardio' || x.mechanicZh === '有氧动作' ||
+      (x.minutes !== undefined && x.sets === undefined)));
+  }
+
   function normalizeLogs(d) {
     var out = {};
     if (!d || typeof d !== 'object') return out;
     Object.keys(d).forEach(function (iso) {
       var rec = d[iso];
       if (!rec || typeof rec !== 'object') return;
-      var items = (Array.isArray(rec.items) ? rec.items : []).filter(function (r) {
-        return r && r.id && r.sets > 0;
-      }).map(function (r) {
-        return {
-          id: String(r.id),
-          name: String(r.name || r.id),
-          sets: Math.max(0, Math.round(+r.sets || 0)),
-          weight: Math.max(0, Math.round((+r.weight || 0) * 10) / 10),
-          target: r.target || ''
-        };
-      });
-      // 有氧：限 6 种类型、整数分钟 1~600
+      var items = (Array.isArray(rec.items) ? rec.items : []).map(function (r) {
+        if (!r || !r.id) return null;
+        var sets = Math.round(+r.sets || 0);
+        if (sets > 0) {
+          return {
+            id: String(r.id),
+            name: String(r.name || r.id),
+            sets: Math.max(0, Math.min(20, sets)),
+            reps: Math.max(0, Math.min(50, Math.round(+r.reps || 0))),
+            weight: Math.max(0, Math.min(999, Math.round((+r.weight || 0) * 10) / 10)),
+            target: r.target || ''
+          };
+        }
+        // 有氧动作：只存整数分钟（1~200）
+        var minutes = Math.round(+r.minutes || 0);
+        if (minutes > 0) {
+          return {
+            id: String(r.id),
+            name: String(r.name || r.id),
+            minutes: Math.max(1, Math.min(200, minutes)),
+            target: r.target || ''
+          };
+        }
+        return null;
+      }).filter(Boolean);
+      // 旧版独立「添加有氧」的数据（类型 + 分钟）：继续保留并显示，不再在弹窗里编辑
       var cardio = (Array.isArray(rec.cardio) ? rec.cardio : []).map(function (c) {
         if (!c || typeof c !== 'object') return null;
         var type = String(c.type || '').slice(0, 12);
         var minutes = Math.round(+c.minutes || 0);
         if (!type || minutes <= 0) return null;
-        return { type: type, minutes: Math.max(1, Math.min(600, minutes)) };
+        return { type: type, minutes: Math.max(1, Math.min(200, minutes)) };
       }).filter(Boolean);
 
       if (items.length || cardio.length) {
@@ -1211,11 +1241,8 @@
     }
   }
 
-  /* ==================================================== 记录（组数 / 重量） */
+  /* ==================================================== 记录（组数 / 每组 / 重量 / 有氧时长） */
   var recCtx = null;
-
-  /* 有氧类型（固定 6 种，选类型 + 整数分钟即可） */
-  var CARDIO_TYPES = ['慢跑', '爬坡', '爬楼', '快走', '椭圆机', '骑行'];
 
   function cardioTotal(cardio) {
     var m = 0;
@@ -1223,68 +1250,82 @@
     return m;
   }
 
-  function addCardioRow(type, minutes) {
-    var box = $('#recCardio');
-    if (!box) return;
-    var row = el('div', 'rec-cardio-row');
+  /* ==================================================== 数字输入 + 购物车式 − / ＋ 步进 */
+  /* 组数 / 每组个数 / 有氧时长：− 数字 ＋ 步进按钮（按住可连续加减），数字本身也能直接键盘输入。
+     重量没有步进按钮，只允许数字输入。 */
+  function addNumField(field, labelText, cls, value, min, max, kind, placeholder) {
+    field.appendChild(el('span', null, labelText));
+    var wrap = el('span', 'rec-stepper');
+    var minus = el('button', 'step-btn step-minus', '−');
+    minus.type = 'button';
+    minus.tabIndex = -1;
+    minus.title = '减少';
+    minus.setAttribute('aria-label', '减少' + labelText);
+    wrap.appendChild(minus);
 
-    var sel = document.createElement('select');
-    sel.className = 'rec-cardio-type';
-    sel.setAttribute('aria-label', '有氧类型');
-    CARDIO_TYPES.forEach(function (t) {
-      var o = document.createElement('option');
-      o.value = t;
-      o.textContent = t;
-      sel.appendChild(o);
-    });
-    sel.value = CARDIO_TYPES.indexOf(type) >= 0 ? type : CARDIO_TYPES[0];
-    row.appendChild(sel);
-
-    var f = el('label', 'rec-field');
     var inp = document.createElement('input');
     inp.type = 'number';
-    inp.className = 'rec-cardio-min';
+    inp.className = cls;
     inp.inputMode = 'numeric';
-    inp.min = '1';
-    inp.max = '600';
+    inp.min = String(min);
+    inp.max = String(max);
     inp.step = '1';
-    inp.placeholder = '分钟';
-    inp.value = minutes ? String(minutes) : '';
-    f.appendChild(inp);
-    f.appendChild(el('i', 'rec-unit', '分'));
-    row.appendChild(f);
+    if (placeholder) inp.placeholder = placeholder;
+    var hasVal = value !== null && value !== undefined && value !== '';
+    inp.value = hasVal ? String(value) : '';
+    wrap.appendChild(inp);
 
-    var x = el('button', 'rec-cardio-x', '×');
-    x.type = 'button';
-    x.title = '删除这条有氧';
-    x.addEventListener('click', function () {
-      row.parentNode.removeChild(row);
-      updateRecTotal();
+    var plus = el('button', 'step-btn step-plus', '＋');
+    plus.type = 'button';
+    plus.tabIndex = -1;
+    plus.title = '增加';
+    plus.setAttribute('aria-label', '增加' + labelText);
+    wrap.appendChild(plus);
+    field.appendChild(wrap);
+
+    function clampVal(v) { return Math.max(min, Math.min(max, v)); }
+    function stepBy(delta) {
+      var cur = parseInt(inp.value, 10);
+      if (!isFinite(cur)) cur = min;
+      inp.value = String(clampVal(cur + delta));
+      try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    }
+    function bindHold(btn, delta) {
+      var holdTimer = null, repTimer = null, lastDown = 0;
+      function stop() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (repTimer) { clearInterval(repTimer); repTimer = null; }
+      }
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        lastDown = Date.now();
+        stepBy(delta);
+        stop();
+        holdTimer = setTimeout(function () {
+          holdTimer = null;
+          repTimer = setInterval(function () { stepBy(delta); }, 70);
+        }, 420);
+      });
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointercancel', stop);
+      btn.addEventListener('pointerleave', stop);
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        // 键盘触发或脚本合成点击没有 pointerdown：补一次
+        if (Date.now() - lastDown > 400) stepBy(delta);
+      });
+    }
+    bindHold(minus, -1);
+    bindHold(plus, 1);
+
+    // 手动输入后失焦时修正到范围并去掉小数
+    inp.addEventListener('change', function () {
+      var v = parseInt(inp.value, 10);
+      if (!isFinite(v)) v = min;
+      inp.value = String(clampVal(v));
     });
-    row.appendChild(x);
-
-    box.appendChild(row);
-    updateRecTotal();
-    return row;
-  }
-
-  function renderCardioRows(cardio) {
-    var box = $('#recCardio');
-    if (!box) return;
-    clear(box);
-    (cardio || []).forEach(function (c) { addCardioRow(c.type, c.minutes); });
-  }
-
-  function readCardioRows() {
-    var out = [];
-    $$('#recCardio .rec-cardio-row').forEach(function (row) {
-      var type = ($('.rec-cardio-type', row) || {}).value || CARDIO_TYPES[0];
-      var minutes = parseInt(($('.rec-cardio-min', row) || {}).value, 10);
-      if (!isFinite(minutes)) minutes = 0;
-      minutes = Math.max(0, Math.min(600, minutes));
-      if (minutes > 0) out.push({ type: type, minutes: minutes });
-    });
-    return out;
+    return inp;
   }
 
   function latestLogFor(id, excludeIso) {
@@ -1325,54 +1366,73 @@
     $('#recTitle').textContent = '记录训练 · ' + d.getFullYear() + '年' +
       (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + day;
     $('#recSub').textContent = rows.length
-      ? '填写每个动作的组数和重量（kg）。组数填 0 表示这次没做；有氧可选填类型和分钟数。'
-      : '这一天没有力量动作，只记有氧即可。';
+      ? '力量动作填组数、每组个数和重量（kg），组数填 0 表示这次没做；有氧动作只填时长（整数分钟，最多 200）。'
+      : '这一天还没有安排动作；如需记录，请先把动作加入计划。';
 
     var list = $('#recList');
     clear(list);
     if (!rows.length) {
       list.appendChild(el('div', 'rec-empty-hint',
-        '这一天没有安排力量动作，可以在下面单独记录有氧。'));
+        '这一天还没有安排动作。要记有氧，请先在「看动作」里按「有氧」部位把有氧动作加入计划，再回到这里填时长。'));
     }
 
     rows.forEach(function (row, idx) {
       var it = row.it;
       var rec = loggedMap[it.id];
       var prev = rec ? null : latestLogFor(it.id, iso);
-      var sets = rec ? rec.sets : (prev ? prev.sets : 3);
-      var weight = rec ? rec.weight : (prev ? prev.weight : 0);
+      var cardio = isCardioItem(it) || !!(rec && rec.minutes !== undefined && rec.sets === undefined) ||
+        !!(prev && prev.minutes !== undefined && prev.sets === undefined);
 
-      var r = el('div', 'rec-row');
+      var r = el('div', 'rec-row' + (cardio ? ' is-cardio' : ''));
       r.dataset.id = it.id;
       r.dataset.name = it.name;
       r.dataset.target = it.target || '';
+      r.dataset.kind = cardio ? 'cardio' : 'strength';
 
       var nameBox = el('div', 'rec-name');
       nameBox.appendChild(el('div', 'rn-main', it.name));
       var sub = el('div', 'rn-sub');
-      if (it.target) sub.appendChild(el('span', 'mini t', muscleZh(it.target)));
+      if (cardio) sub.appendChild(el('span', 'mini t', '有氧'));
+      else if (it.target) sub.appendChild(el('span', 'mini t', muscleZh(it.target)));
       if (row.extra) sub.appendChild(el('span', 'mini extra', '计划外'));
-      if (prev && !rec) sub.appendChild(el('span', 'mini keep', '沿用上次 ' + prev.sets + '×' + prev.weight + 'kg'));
+      if (cardio) {
+        if (prev && !rec) sub.appendChild(el('span', 'mini keep',
+          '沿用上次 ' + (prev.minutes || '?') + ' 分钟'));
+      } else if (prev && !rec) {
+        sub.appendChild(el('span', 'mini keep',
+          '沿用上次 ' + prev.sets + '组×' + (prev.reps || '?') + '个×' + prev.weight + 'kg'));
+      }
       nameBox.appendChild(sub);
       r.appendChild(nameBox);
 
-      var f1 = el('label', 'rec-field');
-      f1.appendChild(el('span', null, '组数'));
-      var i1 = document.createElement('input');
-      i1.type = 'number'; i1.className = 'rec-sets';
-      i1.inputMode = 'numeric'; i1.min = '0'; i1.max = '50'; i1.step = '1';
-      i1.value = String(sets);
-      f1.appendChild(i1);
+      if (cardio) {
+        var minutes = rec ? (rec.minutes || 0) : (prev && prev.minutes ? prev.minutes : 30);
+        var fm = el('div', 'rec-field rec-f-mins');
+        addNumField(fm, '时长(分)', 'rec-minutes', minutes, 1, 200, 'cardio', '分钟');
+        r.appendChild(fm);
+        list.appendChild(r);
+        return;
+      }
+
+      var sets = rec ? rec.sets : (prev ? prev.sets : 3);
+      var reps = rec ? (rec.reps || 0) : (prev && prev.reps ? prev.reps : 10);
+      var weight = rec ? rec.weight : (prev ? prev.weight : 0);
+
+      var f1 = el('div', 'rec-field rec-f-sets');
+      addNumField(f1, '组数', 'rec-sets', sets, 0, 20, 'sets');
       r.appendChild(f1);
 
-      var f2 = el('label', 'rec-field');
-      f2.appendChild(el('span', null, '重量'));
+      var f1b = el('div', 'rec-field rec-f-reps');
+      addNumField(f1b, '每组(个)', 'rec-reps', reps, 0, 50, 'reps');
+      r.appendChild(f1b);
+
+      var f2 = el('div', 'rec-field rec-f-weight');
+      f2.appendChild(el('span', null, '重量(kg)'));
       var i2 = document.createElement('input');
       i2.type = 'number'; i2.className = 'rec-weight';
       i2.inputMode = 'decimal'; i2.min = '0'; i2.max = '999'; i2.step = '0.5';
       i2.value = String(weight);
       f2.appendChild(i2);
-      f2.appendChild(el('i', 'rec-unit', 'kg'));
       r.appendChild(f2);
 
       list.appendChild(r);
@@ -1382,7 +1442,6 @@
     total.id = 'recTotal';
     list.appendChild(total);
 
-    renderCardioRows(logged && logged.cardio);
     updateRecTotal();
 
     $('#recDel').hidden = !logged;
@@ -1397,33 +1456,78 @@
   function readRecRows() {
     var out = [];
     $$('#recList .rec-row').forEach(function (r) {
+      if (r.dataset.kind === 'cardio') {
+        var minutes = parseInt(($('.rec-minutes', r) || {}).value, 10);
+        if (!isFinite(minutes)) minutes = 0;
+        minutes = Math.max(0, Math.min(200, minutes));
+        out.push({
+          id: r.dataset.id,
+          name: r.dataset.name,
+          target: r.dataset.target,
+          minutes: minutes
+        });
+        return;
+      }
       var sets = parseInt($('.rec-sets', r).value, 10);
+      var reps = parseInt($('.rec-reps', r).value, 10);
       var weight = parseFloat($('.rec-weight', r).value);
       if (!isFinite(sets)) sets = 0;
+      if (!isFinite(reps)) reps = 0;
       if (!isFinite(weight)) weight = 0;
-      sets = Math.max(0, Math.min(50, sets));
+      sets = Math.max(0, Math.min(20, sets));
+      reps = Math.max(0, Math.min(50, reps));
       weight = Math.max(0, Math.min(999, Math.round(weight * 10) / 10));
       out.push({
         id: r.dataset.id,
         name: r.dataset.name,
         target: r.dataset.target,
         sets: sets,
+        reps: reps,
         weight: weight
       });
     });
     return out;
   }
 
+  function repsOf(r) {
+    // 旧记录没有 reps 字段：重量容量按「组 × 重量」兼容展示
+    var v = Math.round(+r.reps || 0);
+    return v > 0 ? v : 0;
+  }
+
+  function volumeOf(r) {
+    return r.sets * (repsOf(r) || 1) * r.weight;
+  }
+
+  function strengthItemsOf(log) {
+    return ((log && log.items) || []).filter(function (r) { return r && r.minutes === undefined; });
+  }
+
+  function cardioExerciseItemsOf(log) {
+    return ((log && log.items) || []).filter(function (r) { return r && r.minutes > 0; });
+  }
+
+  function logCardioMinutes(log) {
+    if (!log) return 0;
+    var m = cardioTotal(log.cardio);
+    cardioExerciseItemsOf(log).forEach(function (r) { m += (+r.minutes || 0); });
+    return m;
+  }
+
   function updateRecTotal() {
-    var rows = readRecRows().filter(function (r) { return r.sets > 0; });
+    var rows = readRecRows();
+    var strength = rows.filter(function (r) { return r.sets > 0; });
     var sets = 0, vol = 0;
-    rows.forEach(function (r) { sets += r.sets; vol += r.sets * r.weight; });
+    strength.forEach(function (r) { sets += r.sets; vol += volumeOf(r); });
     var box = $('#recTotal');
     if (!box) return;
-    var mins = cardioTotal(readCardioRows());
+    var mins = 0;
+    rows.forEach(function (r) { if (r.minutes > 0) mins += r.minutes; });
+    // 旧版记录里的独立有氧（类型+分钟）继续保留并计入合计
+    if (recCtx && state.logs[recCtx.iso]) mins += cardioTotal(state.logs[recCtx.iso].cardio);
     var parts = [];
-    if (rows.length) {
-      parts.push(rows.length + ' 个动作');
+    if (strength.length) {
+      parts.push(strength.length + ' 个动作');
       parts.push(sets + ' 组');
       if (vol > 0) parts.push('总容量 ' + Math.round(vol) + ' kg');
     }
@@ -1442,24 +1546,29 @@
     // 先把上下文取出来：closeRecord() 会把 recCtx 置空
     var iso = recCtx.iso;
     var day = recCtx.day;
-    var items = readRecRows().filter(function (r) { return r.sets > 0; });
-    var cardio = readCardioRows();
-    if (!items.length && !cardio.length) {
-      toast('没有可保存的内容：请填组数，或添加有氧');
+    var rows = readRecRows();
+    var items = rows.filter(function (r) { return r.sets > 0 || r.minutes > 0; });
+    var old = state.logs[iso];
+    var legacyCardio = old && Array.isArray(old.cardio) ? old.cardio : [];
+    if (!items.length && !legacyCardio.length) {
+      toast('没有可保存的内容：请填组数，或给有氧动作填时长');
       return;
     }
     var rec = { day: day, items: items };
-    if (cardio.length) rec.cardio = cardio;
+    if (legacyCardio.length) rec.cardio = legacyCardio;   // 旧版有氧数据保留，不因保存而丢
     state.logs[iso] = rec;
     persist(true);
     closeRecord();
     renderPlan();
     if ($('#pageHistory').classList.contains('active')) renderHistory();
-    var sets = 0;
-    items.forEach(function (r) { sets += r.sets; });
+    var sets = 0, mins = cardioTotal(legacyCardio), strengthCnt = 0;
+    items.forEach(function (r) {
+      if (r.minutes > 0) mins += r.minutes;
+      else { sets += r.sets; strengthCnt++; }
+    });
     var msg = [];
-    if (items.length) msg.push(items.length + ' 个动作 / ' + sets + ' 组');
-    if (cardio.length) msg.push('有氧 ' + cardioTotal(cardio) + ' 分钟');
+    if (strengthCnt) msg.push(strengthCnt + ' 个动作 / ' + sets + ' 组');
+    if (mins) msg.push('有氧 ' + mins + ' 分钟');
     toast('已保存 ' + day + ' 的记录：' + msg.join(' · '), 'ok');
   }
 
@@ -1758,7 +1867,9 @@
           var log = state.logs[days[i].iso];
           if (log) {
             var rec = (log.items || []).filter(function (r) { return r.id === it.id; })[0];
-            if (rec) logged = ' · 已记 ' + rec.sets + '×' + rec.weight + 'kg';
+            if (rec) logged = rec.minutes > 0
+              ? ' · 已记 ' + rec.minutes + ' 分钟'
+              : ' · 已记 ' + rec.sets + '组×' + (rec.reps || '?') + '个×' + rec.weight + 'kg';
           }
           break;
         }
@@ -1963,11 +2074,12 @@
 
     if (log) {
       var sets = 0, vol = 0;
-      (log.items || []).forEach(function (r) { sets += r.sets; vol += r.sets * r.weight; });
-      var mins = cardioTotal(log.cardio);
+      var sItems = strengthItemsOf(log);
+      sItems.forEach(function (r) { sets += r.sets; vol += volumeOf(r); });
+      var mins = logCardioMinutes(log);
       var bits = [];
-      if ((log.items || []).length) {
-        bits.push((log.items || []).length + ' 个动作');
+      if (sItems.length) {
+        bits.push(sItems.length + ' 个动作');
         bits.push(sets + ' 组');
         if (vol > 0) bits.push(Math.round(vol) + 'kg');
       }
@@ -2047,8 +2159,8 @@
         cell.appendChild(el('span', 'cd', String(d)));
         if (log) {
           var sets = 0;
-          (log.items || []).forEach(function (r) { sets += r.sets; });
-          var mins = cardioTotal(log.cardio);
+          strengthItemsOf(log).forEach(function (r) { sets += r.sets; });
+          var mins = logCardioMinutes(log);
           var tag = sets > 0 ? (sets + '组') : (mins > 0 ? (mins + '分') : '');
           if (tag) cell.appendChild(el('span', 'cs', tag));
         }
@@ -2094,14 +2206,16 @@
     var title = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + dayNameOf(d);
     head.appendChild(el('b', null, title));
 
-    var items = (log && log.items) || [];
-    var cardio = (log && log.cardio) || [];
-    if (!items.length && !cardio.length) {
+    var items = strengthItemsOf(log);
+    var cardioRows = [];
+    ((log && log.cardio) || []).forEach(function (c) { cardioRows.push({ name: c.type, minutes: c.minutes }); });
+    cardioExerciseItemsOf(log).forEach(function (r) { cardioRows.push({ name: r.name, minutes: r.minutes }); });
+    if (!items.length && !cardioRows.length) {
       head.appendChild(el('span', 'hh-empty', '尚未记录'));
       var es = el('div', 'empty-state');
       es.appendChild(el('div', 'big', '📅'));
       es.appendChild(el('p', null, '这一天还没有训练记录'));
-      es.appendChild(el('p', null, '到「训练计划」页，点当天标题旁的「记录」即可填写组数、重量与有氧'));
+      es.appendChild(el('p', null, '到「训练计划」页，点当天标题旁的「记录」即可填写组数、每组个数、重量与有氧时长'));
       list.appendChild(es);
       return;
     }
@@ -2109,9 +2223,9 @@
     var totalSets = 0, totalVol = 0;
     items.forEach(function (r) {
       totalSets += r.sets;
-      totalVol += r.sets * r.weight;
+      totalVol += volumeOf(r);
     });
-    var mins = cardioTotal(cardio);
+    var mins = logCardioMinutes(log);
     var bits = [];
     if (items.length) {
       bits.push(items.length + ' 个动作');
@@ -2126,6 +2240,7 @@
       var hrow = el('div', 'ht-row ht-head-row');
       hrow.appendChild(el('span', 'hc hc-name', '动作'));
       hrow.appendChild(el('span', 'hc hc-sets', '组数'));
+      hrow.appendChild(el('span', 'hc hc-reps', '每组'));
       hrow.appendChild(el('span', 'hc hc-weight', '重量'));
       table.appendChild(hrow);
 
@@ -2133,6 +2248,7 @@
         var row = el('div', 'ht-row');
         row.appendChild(el('span', 'hc hc-name', r.name));
         row.appendChild(el('span', 'hc hc-sets', r.sets + ' 组'));
+        row.appendChild(el('span', 'hc hc-reps', (repsOf(r) ? repsOf(r) + ' 个' : '—')));
         row.appendChild(el('span', 'hc hc-weight',
           r.weight > 0 ? r.weight + ' kg' : '自重'));
         table.appendChild(row);
@@ -2140,17 +2256,17 @@
       list.appendChild(table);
     }
 
-    // 有氧：只显示类型 + 分钟
-    if (cardio.length) {
+    // 有氧（动作库里的有氧动作 + 旧版独立记录）：只显示名称 + 时长
+    if (cardioRows.length) {
       var ct = el('div', 'ht ht-cardio');
       if (items.length) ct.appendChild(el('div', 'ht-sub-title', '有氧'));
       var chrow = el('div', 'ht-row ht-head-row');
-      chrow.appendChild(el('span', 'hc hc-name', '有氧类型'));
+      chrow.appendChild(el('span', 'hc hc-name', '有氧动作'));
       chrow.appendChild(el('span', 'hc hc-sets', '时长'));
       ct.appendChild(chrow);
-      cardio.forEach(function (c) {
+      cardioRows.forEach(function (c) {
         var row = el('div', 'ht-row');
-        row.appendChild(el('span', 'hc hc-name', c.type));
+        row.appendChild(el('span', 'hc hc-name', c.name));
         row.appendChild(el('span', 'hc hc-sets', c.minutes + ' 分钟'));
         ct.appendChild(row);
       });
@@ -2168,8 +2284,8 @@
       var d = parseDate(iso);
       if (!d || d.getFullYear() !== y || d.getMonth() !== m) return;
       count++;
-      (state.logs[iso].items || []).forEach(function (r) { sets += r.sets; });
-      mins += cardioTotal(state.logs[iso].cardio);
+      strengthItemsOf(state.logs[iso]).forEach(function (r) { sets += r.sets; });
+      mins += logCardioMinutes(state.logs[iso]);
     });
     $('#histSummary').textContent = count
       ? '本月练了 ' + count + ' 天 · 累计 ' + sets + ' 组' +
@@ -2439,24 +2555,13 @@
       $$('#recModal [data-close-rec]').forEach(function (b) {
         b.addEventListener('click', closeRecord);
       });
-      $('#recAddCardio').addEventListener('click', function () {
-        addCardioRow(CARDIO_TYPES[0], '');
-        var box = $('#recCardio');
-        var last = box && box.lastChild;
-        var inp = last && last.querySelector('.rec-cardio-min');
-        if (inp) { try { inp.focus(); } catch (e) {} }
-      });
       $('#recList').addEventListener('input', function (e) {
         if (e.target && (e.target.classList.contains('rec-sets') ||
+            e.target.classList.contains('rec-reps') ||
+            e.target.classList.contains('rec-minutes') ||
             e.target.classList.contains('rec-weight'))) {
           updateRecTotal();
         }
-      });
-      $('#recCardio').addEventListener('input', function (e) {
-        if (e.target && e.target.classList.contains('rec-cardio-min')) updateRecTotal();
-      });
-      $('#recCardio').addEventListener('change', function (e) {
-        if (e.target && e.target.classList.contains('rec-cardio-type')) updateRecTotal();
       });
 
       // 历史页日历

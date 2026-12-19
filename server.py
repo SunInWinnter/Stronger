@@ -134,19 +134,32 @@ def _clean_state(obj):
                     continue
                 try:
                     sets = int(r.get("sets") or 0)
+                    reps = int(r.get("reps") or 0)
                     weight = float(r.get("weight") or 0)
+                    minutes = int(r.get("minutes") or 0)
                 except (TypeError, ValueError):
                     continue
-                if sets <= 0:
-                    continue
-                keep.append({
-                    "id": str(r["id"])[:80],
-                    "name": str(r.get("name") or r["id"])[:160],
-                    "sets": max(0, min(50, sets)),
-                    "weight": max(0.0, min(999.0, round(weight, 1))),
-                    "target": str(r.get("target") or "")[:40],
-                })
-            # 有氧：类型 + 整数分钟（1~600）
+                rid = str(r["id"])[:80]
+                rname = str(r.get("name") or r["id"])[:160]
+                target = str(r.get("target") or "")[:40]
+                if sets > 0:
+                    keep.append({
+                        "id": rid,
+                        "name": rname,
+                        "sets": max(0, min(20, sets)),
+                        "reps": max(0, min(50, reps)),
+                        "weight": max(0.0, min(999.0, round(weight, 1))),
+                        "target": target,
+                    })
+                elif minutes > 0:
+                    # 有氧动作：只记整数分钟（1~200）
+                    keep.append({
+                        "id": rid,
+                        "name": rname,
+                        "minutes": max(1, min(200, minutes)),
+                        "target": target,
+                    })
+            # 有氧：类型 + 整数分钟（1~200）
             cardio = []
             raw_cardio = rec.get("cardio")
             if isinstance(raw_cardio, list):
@@ -160,7 +173,7 @@ def _clean_state(obj):
                         continue
                     if not ctype or minutes <= 0:
                         continue
-                    cardio.append({"type": ctype, "minutes": max(1, min(600, minutes))})
+                    cardio.append({"type": ctype, "minutes": max(1, min(200, minutes))})
 
             if keep or cardio:
                 one = {"day": str(rec.get("day") or "")[:12], "items": keep}

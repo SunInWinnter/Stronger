@@ -23,8 +23,8 @@ android {
         applicationId = "com.strongertrain.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "0.2.4"
+        versionCode = 21
+        versionName = "0.2.8"
         resourceConfigurations += listOf("zh", "en")
     }
 

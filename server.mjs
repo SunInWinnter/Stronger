@@ -126,17 +126,26 @@ function cleanState(obj) {
       for (const r of itemList.slice(0, MAX_ITEMS_PER_DAY)) {
         if (!r || typeof r !== 'object' || !r.id) continue;
         const sets = Math.trunc(Number(r.sets) || 0);
+        const reps = Math.trunc(Number(r.reps) || 0);
         const weight = Number(r.weight) || 0;
-        if (sets <= 0) continue;
-        keep.push({
-          id: String(r.id).slice(0, 80),
-          name: String(r.name || r.id).slice(0, 160),
-          sets: Math.max(0, Math.min(50, sets)),
-          weight: Math.max(0, Math.min(999, Math.round(weight * 10) / 10)),
-          target: String(r.target || '').slice(0, 40),
-        });
+        const minutes = Math.trunc(Number(r.minutes) || 0);
+        const id = String(r.id).slice(0, 80);
+        const name = String(r.name || r.id).slice(0, 160);
+        const target = String(r.target || '').slice(0, 40);
+        if (sets > 0) {
+          keep.push({
+            id, name,
+            sets: Math.max(0, Math.min(20, sets)),
+            reps: Math.max(0, Math.min(50, reps)),
+            weight: Math.max(0, Math.min(999, Math.round(weight * 10) / 10)),
+            target,
+          });
+        } else if (minutes > 0) {
+          // 有氧动作：只记整数分钟（1~200）
+          keep.push({ id, name, minutes: Math.max(1, Math.min(200, minutes)), target });
+        }
       }
-      // 有氧：类型 + 整数分钟（1~600）
+      // 有氧：类型 + 整数分钟（1~200）
       const cardio = [];
       if (Array.isArray(rec.cardio)) {
         for (const c of rec.cardio.slice(0, 20)) {
@@ -144,7 +153,7 @@ function cleanState(obj) {
           const type = String(c.type || '').slice(0, 12);
           const minutes = Math.trunc(Number(c.minutes) || 0);
           if (!type || minutes <= 0) continue;
-          cardio.push({ type, minutes: Math.max(1, Math.min(600, minutes)) });
+          cardio.push({ type, minutes: Math.max(1, Math.min(200, minutes)) });
         }
       }
       if (keep.length || cardio.length) {

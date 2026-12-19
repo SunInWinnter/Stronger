@@ -14,6 +14,7 @@
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,11 +61,13 @@ async function api(method, url, body, { timeoutMs = 120000, retries = 3 } = {}) 
       }
       if (res.status === 404 || res.status === 409) return { ok: false, status: res.status, json: text ? JSON.parse(text) : null };
       lastErr = new Error(`${method} ${url} -> ${res.status} ${text.slice(0, 200)}`);
-      if (res.status === 401 || res.status === 403) throw lastErr;   // 权限问题，重试无意义
+      const rateLimited = res.status === 403 && /rate limit/i.test(text);
+      if (res.status === 401 || (res.status === 403 && !rateLimited)) throw lastErr;   // 权限问题，重试无意义
+      if (rateLimited) { lastErr.retryAfterMs = 65000; }
     } catch (e) {
       lastErr = e;
     }
-    if (attempt < retries) await sleep(800 * attempt);
+    if (attempt < retries) await sleep(lastErr && lastErr.retryAfterMs ? lastErr.retryAfterMs : 800 * attempt);
   }
   throw lastErr;
 }
@@ -90,28 +93,59 @@ async function publishCode() {
     }
   }
 
-  // 1) 每个文件建 blob（并发 6）
+  // 先读取远端现有 tree：内容没变的文件直接复用 blob sha，只上传改动/新增的文件
+  // （GitHub 对 git/blobs 这类写请求有二级限流，全量重传 1400+ 个 blob 会 403）
+  const remoteBlobs = new Map();
+  try {
+    const refNow = await api('GET', `${API}/repos/${OWNER}/${REPO}/git/ref/heads/main`);
+    if (refNow.ok && refNow.json && refNow.json.object) {
+      const commitNow = await api('GET', `${API}/repos/${OWNER}/${REPO}/git/commits/${refNow.json.object.sha}`);
+      if (commitNow.ok && commitNow.json && commitNow.json.tree) {
+        const tr = await api('GET', `${API}/repos/${OWNER}/${REPO}/git/trees/${commitNow.json.tree.sha}?recursive=1`, undefined, { timeoutMs: 180000 });
+        if (tr.ok && tr.json && Array.isArray(tr.json.tree)) {
+          for (const e of tr.json.tree) if (e.type === 'blob') remoteBlobs.set(e.path, e.sha);
+        }
+      }
+    }
+  } catch (e) {
+    console.log('[code] 读取远端 tree 失败，将全量上传: ' + e.message);
+  }
+  console.log(`[code] 远端已有 ${remoteBlobs.size} 个 blob 可复用`);
+
+  // 1) 每个文件建 blob（并发 3；未改动复用远端 sha；只上传改动/新增）
   const entries = [];
   let done = 0;
+  let uploaded = 0;
+  let reused = 0;
   let cursor = 0;
   async function worker() {
     while (cursor < files.length) {
       const idx = cursor++;
       const rel = files[idx];
+      const relNorm = rel.replace(/\\/g, '/');
       const abs = path.join(ROOT, rel);
-      const st = fs.statSync(abs);
       const buf = fs.readFileSync(abs);
-      const r = await api('POST', `${API}/repos/${OWNER}/${REPO}/git/blobs`, {
-        content: buf.toString('base64'),
-        encoding: 'base64',
-      }, { timeoutMs: 180000 });
-      if (!r.ok) throw new Error('blob 失败: ' + rel);
-      entries.push({ path: rel.replace(/\\/g, '/'), mode: '100644', type: 'blob', sha: r.json.sha });
+      const localSha = crypto.createHash('sha1').update('blob ' + buf.length + '\0').update(buf).digest('hex');
+      const oldSha = remoteBlobs.get(relNorm);
+      if (oldSha && oldSha === localSha) {
+        entries.push({ path: relNorm, mode: '100644', type: 'blob', sha: oldSha });
+        reused++;
+      } else {
+        const r = await api('POST', `${API}/repos/${OWNER}/${REPO}/git/blobs`, {
+          content: buf.toString('base64'),
+          encoding: 'base64',
+        }, { timeoutMs: 180000 });
+        if (!r.ok) throw new Error('blob 失败: ' + rel);
+        entries.push({ path: relNorm, mode: '100644', type: 'blob', sha: r.json.sha });
+        uploaded++;
+        await sleep(350);
+      }
       done++;
-      if (done % 100 === 0) console.log(`[code] blob ${done}/${files.length}`);
+      if (done % 200 === 0) console.log(`[code] 处理 ${done}/${files.length}（上传 ${uploaded}，复用 ${reused}）`);
     }
   }
-  await Promise.all(Array.from({ length: 6 }, worker));
+  await Promise.all(Array.from({ length: 3 }, worker));
+  console.log(`[code] blob 处理完成：上传 ${uploaded} 个，复用 ${reused} 个`);
 
   // 2) 建 tree（不带 base_tree：整棵树就是本次提交的内容）
   console.log('[code] 创建 tree…');
@@ -129,7 +163,8 @@ async function publishCode() {
   }
 
   const commitBody = {
-    message: 'Stronger v0.2.1：网页版 + 安卓工具链（含按周计划、复制上周、性能优化）',
+    message: 'Stronger v' + JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version
+      + '：网页版 + 安卓工具链（按周计划、训练记录、历史日历、动作库与来源、性能优化）',
     tree: tree.json.sha,
     ...(parent ? { parents: parent } : {}),
   };
@@ -176,6 +211,7 @@ async function publishRelease() {
         '',
         '- 使用说明与测试方法见仓库 README.md / android/README.md',
         '- 覆盖安装保留数据；签名密钥不随仓库发布',
+        '- 代码以 MIT 协议开源（见 LICENSE）；第三方素材（Gym Visual 动图等）不在 MIT 范围内，见 NOTICE.md',
       ].join('\n'),
       draft: false,
       prerelease: false,

@@ -420,7 +420,7 @@ async function main() {
       banner.text.slice(0, 40));
     await cdp.shot(path.join(OUT, '02-desktop-plan.png'));
 
-    console.log('\n== 6. 记录每日组数与重量 ==');
+    console.log('\n== 6. 记录每日组数/每组个数/重量 ==');
     const opened = await cdp.eval(`(() => {
       const col = [...document.querySelectorAll('#weekBoard .day-col')]
         .find(c => c.dataset.day === '周一');
@@ -434,9 +434,74 @@ async function main() {
     const rowCount = await cdp.eval(`document.querySelectorAll('#recList .rec-row').length`);
     check('记录弹窗列出当天全部动作', rowCount === 3, rowCount + ' 行');
 
+    const fieldSpec = await cdp.eval(`(() => {
+      const row = document.querySelector('#recList .rec-row');
+      const sets = row.querySelector('.rec-sets');
+      const reps = row.querySelector('.rec-reps');
+      const weight = row.querySelector('.rec-weight');
+      const fields = [...row.querySelectorAll('.rec-field')];
+      return {
+        hasReps: !!reps,
+        setsMax: sets.max, repsMax: reps ? reps.max : null,
+        setsStep: !!(fields[0] && fields[0].querySelectorAll('.step-btn').length === 2),
+        repsStep: !!(fields[1] && fields[1].querySelectorAll('.step-btn').length === 2),
+        weightStep: !!(fields[2] && fields[2].querySelector('.step-btn')),
+        weightType: weight.type,
+        labels: fields.map(f => (f.querySelector('span') || {}).textContent || '')
+      };
+    })()`);
+    check('力量记录含「每组」个数输入项', fieldSpec.hasReps && fieldSpec.labels[1] === '每组(个)', JSON.stringify(fieldSpec.labels));
+    check('组数最多 20、每组个数最多 50',
+      fieldSpec.setsMax === '20' && fieldSpec.repsMax === '50', `setsMax=${fieldSpec.setsMax} repsMax=${fieldSpec.repsMax}`);
+    check('组数/每组为购物车式 −/＋ 步进，重量只有数字输入（无步进）',
+      fieldSpec.setsStep && fieldSpec.repsStep && !fieldSpec.weightStep && fieldSpec.weightType === 'number',
+      JSON.stringify(fieldSpec));
+
+    // 组数步进：3 → ＋4 → ＋5 → −4；上限 20、下限 0
+    const setsStep = await cdp.eval(`(() => {
+      const row = document.querySelector('#recList .rec-row');
+      const field = row.querySelectorAll('.rec-field')[0];
+      const inp = row.querySelector('.rec-sets');
+      const plus = field.querySelector('.step-plus');
+      const minus = field.querySelector('.step-minus');
+      const out = { start: inp.value };
+      plus.click(); out.afterPlus = inp.value;
+      plus.click(); out.afterPlus2 = inp.value;
+      minus.click(); out.afterMinus = inp.value;
+      inp.value = '20'; plus.click(); out.clampMax = inp.value;
+      inp.value = '0'; minus.click(); out.clampMin = inp.value;
+      return out;
+    })()`);
+    check('组数用 −/＋ 步进（3→4→5→4）',
+      setsStep.start === '3' && setsStep.afterPlus === '4' && setsStep.afterPlus2 === '5' &&
+      setsStep.afterMinus === '4', JSON.stringify(setsStep));
+    check('组数步进上下限（最多 20、最少 0）',
+      setsStep.clampMax === '20' && setsStep.clampMin === '0', JSON.stringify(setsStep));
+
+    // 每组个数步进：10 → ＋11 → −10；上限 50
+    const repsStep = await cdp.eval(`(() => {
+      const row = document.querySelector('#recList .rec-row');
+      const field = row.querySelectorAll('.rec-field')[1];
+      const inp = row.querySelector('.rec-reps');
+      const plus = field.querySelector('.step-plus');
+      const minus = field.querySelector('.step-minus');
+      const out = { start: inp.value };
+      plus.click(); out.afterPlus = inp.value;
+      minus.click(); out.afterMinus = inp.value;
+      inp.value = '50'; plus.click(); out.clampMax = inp.value;
+      return out;
+    })()`);
+    check('每组个数用 −/＋ 步进（10→11→10，最多 50）',
+      repsStep.start === '10' && repsStep.afterPlus === '11' && repsStep.afterMinus === '10' &&
+      repsStep.clampMax === '50', JSON.stringify(repsStep));
+
+    const oldPicker = await cdp.eval(`!!document.querySelector('#numPick, .num-pick, .num-wheel, .num-pick-btn, .np-item')`);
+    check('不再有下拉列表/滚轮浮层', !oldPicker);
+
     await cdp.eval(`(() => {
       document.querySelectorAll('#recList .rec-row').forEach((row, i) => {
         row.querySelector('.rec-sets').value = String(4 - i);
+        row.querySelector('.rec-reps').value = String(10 - i);
         row.querySelector('.rec-weight').value = String(60 + i * 5);
         row.querySelector('.rec-weight').dispatchEvent(new Event('input', { bubbles: true }));
       });
@@ -444,31 +509,18 @@ async function main() {
     })()`);
     await sleep(200);
 
-    // 有氧：加两条（慢跑 25 分钟 / 骑行 40 分钟）
-    const cardioAdded = await cdp.eval(`(() => {
-      document.querySelector('#recAddCardio').click();
-      document.querySelector('#recAddCardio').click();
-      const rows = [...document.querySelectorAll('#recCardio .rec-cardio-row')];
-      if (rows.length !== 2) return { rows: rows.length };
-      rows[0].querySelector('.rec-cardio-type').value = '慢跑';
-      rows[0].querySelector('.rec-cardio-min').value = '25';
-      rows[1].querySelector('.rec-cardio-type').value = '骑行';
-      rows[1].querySelector('.rec-cardio-min').value = '40';
-      rows[1].querySelector('.rec-cardio-min').dispatchEvent(new Event('input', { bubbles: true }));
-      return { rows: rows.length };
-    })()`);
-    check('可以添加有氧行（类型 + 分钟）', cardioAdded.rows === 2, cardioAdded.rows + ' 行');
-
-    const typeOptions = await cdp.eval(`(() => {
-      const sel = document.querySelector('#recCardio .rec-cardio-type');
-      return sel ? [...sel.options].map(o => o.value) : [];
-    })()`);
-    check('有氧类型是 6 个固定选项',
-      JSON.stringify(typeOptions) === JSON.stringify(['慢跑', '爬坡', '爬楼', '快走', '椭圆机', '骑行']),
-      JSON.stringify(typeOptions));
+    // 弹窗底部原来的「添加有氧」区块已移除：有氧改为在动作库里选有氧动作
+    const cardioGone = await cdp.eval(`({
+      addBtn: !!document.querySelector('#recAddCardio'),
+      box: !!document.querySelector('#recCardio'),
+      rowInputs: !!document.querySelector('.rec-cardio-min')
+    })`);
+    check('记录弹窗已移除底部「添加有氧」区块',
+      !cardioGone.addBtn && !cardioGone.box && !cardioGone.rowInputs, JSON.stringify(cardioGone));
 
     const total = await cdp.eval(`document.querySelector('#recTotal').textContent`);
-    check('实时合计包含有氧分钟', /有氧 65 分钟/.test(total || ''), total);
+    check('实时合计按 组×个数×重量 计算总容量',
+      /9 组/.test(total || '') && /总容量 5275 kg/.test(total || ''), total);
     await cdp.shot(path.join(OUT, '11-record-cardio.png'));
 
     await cdp.eval(`document.querySelector('#recSave').click()`);
@@ -500,14 +552,9 @@ async function main() {
     if (saved) {
       check('记录已写入项目文件 assets/data/state.json', saved.items.length === 3,
         saved.items.length + ' 条');
-      check('组数/重量写入正确',
-        saved.items[0].sets === 4 && saved.items[0].weight === 60,
-        `sets=${saved.items[0].sets} weight=${saved.items[0].weight}`);
-      check('有氧写入项目文件',
-        Array.isArray(saved.cardio) && saved.cardio.length === 2 &&
-        saved.cardio[0].type === '慢跑' && saved.cardio[0].minutes === 25 &&
-        saved.cardio[1].type === '骑行' && saved.cardio[1].minutes === 40,
-        JSON.stringify(saved.cardio || null));
+      check('组数/每组个数/重量写入正确',
+        saved.items[0].sets === 4 && saved.items[0].reps === 10 && saved.items[0].weight === 60,
+        `sets=${saved.items[0].sets} reps=${saved.items[0].reps} weight=${saved.items[0].weight}`);
     } else {
       skip('项目文件 assets/data/state.json', '当前环境未能写入项目文件，已由本地存储兜底');
     }
@@ -519,7 +566,6 @@ async function main() {
       return s ? s.textContent.replace(/\\s+/g, ' ').trim() : '';
     })()`);
     check('当天显示已记录摘要（含组数）', /组/.test(sumBadge), sumBadge);
-    check('当天摘要包含有氧分钟', /有氧 65 分钟/.test(sumBadge), sumBadge);
     await cdp.shot(path.join(OUT, '03-desktop-recorded.png'));
 
     console.log('\n== 7. 运动历史页（日历 + 明细）==');
@@ -558,35 +604,127 @@ async function main() {
         rows: power ? power.querySelectorAll('.ht-row').length : 0,
         allRows: document.querySelectorAll('#histList .ht-row').length,
         cols: head ? head.querySelectorAll('.hc').length : 0,
+        headers: head ? [...head.querySelectorAll('.hc')].map(c => c.textContent.trim()) : [],
         imgs: document.querySelectorAll('#histList img').length,
         sets: /[0-9]+\\s*组/.test(txt),
         kg: /[0-9]+\\s*kg/.test(txt),
-        text: txt.replace(/\\s+/g, ' ').slice(0, 120)
+        text: txt.replace(/\\s+/g, ' ').slice(0, 140)
       };
     })()`);
     check('力量明细为 表头 + 3 条记录', hist.rows === 4, hist.rows + ' 行');
-    check('只有「动作名 / 组数 / 重量」三列', hist.cols === 3, hist.cols + ' 列');
+    check('力量明细为「动作 / 组数 / 每组 / 重量」四列',
+      hist.cols === 4 && JSON.stringify(hist.headers) === JSON.stringify(['动作', '组数', '每组', '重量']),
+      JSON.stringify(hist.headers));
     check('历史不展示动作图（只要关键信息）', hist.imgs === 0, hist.imgs + ' 张图');
     check('组数显示正确', hist.sets, hist.text);
     check('重量显示正确', hist.kg, hist.text);
 
-    const histCardio = await cdp.eval(`(() => {
+    check('只有力量记录的日期没有旧版有氧小节', !(await cdp.eval(`!!document.querySelector('.ht-cardio')`)));
+    await cdp.shot(path.join(OUT, '04-desktop-history.png'));
+
+    console.log('\n== 7b. 有氧动作：只填时长（动作库中的有氧动作）==');
+    const isoThu = (() => {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    })();
+    const addedCardio = await addNamedExerciseToDay(cdp, '周四', '波比跳');
+    check('可以把有氧动作（波比跳）加入计划', addedCardio);
+    // 清掉搜索词，避免影响后面的「看动作」用例
+    await cdp.eval(`(() => {
+      const box = document.querySelector('#fSearch');
+      if (box) { box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); }
+      return true;
+    })()`);
+    await sleep(300);
+    await sleep(400);
+    const cRec = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周四');
+      const btn = col && col.querySelector('.rec-btn');
+      if (btn) btn.click();
+      const row = document.querySelector('#recList .rec-row');
+      if (!row) return null;
+      const fields = [...row.querySelectorAll('.rec-field')];
+      const inp = row.querySelector('.rec-minutes');
+      return {
+        kind: row.dataset.kind,
+        fields: fields.length,
+        name: (row.querySelector('.rn-main') || {}).textContent || '',
+        hasSets: !!row.querySelector('.rec-sets'),
+        hasReps: !!row.querySelector('.rec-reps'),
+        hasWeight: !!row.querySelector('.rec-weight'),
+        hasMinutes: !!inp,
+        max: inp ? inp.max : null,
+        steps: fields[0] ? fields[0].querySelectorAll('.step-btn').length : 0
+      };
+    })()`);
+    await sleep(300);
+    check('有氧动作行标记为 cardio', !!cRec && cRec.kind === 'cardio', JSON.stringify(cRec));
+    check('有氧动作只输入时长（不显示组数/每组/重量），带 −/＋ 步进',
+      !!cRec && cRec.fields === 1 && cRec.hasMinutes && cRec.max === '200' && cRec.steps === 2 &&
+      !cRec.hasSets && !cRec.hasReps && !cRec.hasWeight, JSON.stringify(cRec));
+
+    const cStep = await cdp.eval(`(() => {
+      const row = document.querySelector('#recList .rec-row');
+      const field = row.querySelector('.rec-field');
+      const inp = row.querySelector('.rec-minutes');
+      const plus = field.querySelector('.step-plus');
+      const minus = field.querySelector('.step-minus');
+      const out = { start: inp.value };
+      plus.click(); out.afterPlus = inp.value;
+      minus.click(); out.afterMinus = inp.value;
+      inp.value = '200'; plus.click(); out.clampMax = inp.value;
+      inp.value = '1'; minus.click(); out.clampMin = inp.value;
+      inp.value = '30';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return out;
+    })()`);
+    check('有氧时长用 −/＋ 步进（30→31→30，1~200 分钟）',
+      cStep.start === '30' && cStep.afterPlus === '31' && cStep.afterMinus === '30' &&
+      cStep.clampMax === '200' && cStep.clampMin === '1', JSON.stringify(cStep));
+
+    const cTotal = await cdp.eval(`document.querySelector('#recTotal').textContent`);
+    check('弹窗合计显示有氧分钟', /有氧 30 分钟/.test(cTotal || ''), cTotal);
+    await cdp.eval(`document.querySelector('#recSave').click()`);
+    await sleep(900);
+
+    const cSaved = await cdp.eval(`(() => {
+      let logs = null;
+      try { logs = JSON.parse(localStorage.getItem('stronger_state_v3') || 'null'); } catch (e) {}
+      const rec = logs && logs.logs ? logs.logs[${JSON.stringify(isoThu)}] : null;
+      const item = rec && rec.items ? rec.items[0] : null;
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周四');
+      const sum = col && col.querySelector('.day-log-sum');
+      return { item, sum: sum ? sum.textContent.replace(/\\s+/g, ' ').trim() : '' };
+    })()`);
+    check('有氧动作保存为 {minutes}（不存组数重量）',
+      !!cSaved.item && cSaved.item.minutes === 30 && cSaved.item.sets === undefined &&
+      cSaved.item.weight === undefined, JSON.stringify(cSaved.item));
+    check('周四摘要显示有氧 30 分钟', /有氧 30 分钟/.test(cSaved.sum), cSaved.sum);
+
+    // 历史：有氧动作显示名称 + 时长
+    await clickByText(cdp, '.rail-btn', '运动历史');
+    await sleep(600);
+    let thuCell = await cdp.eval(`!!document.querySelector('#calGrid .cal-cell[data-date="${isoThu}"]')`);
+    if (!thuCell) { await cdp.eval(`document.querySelector('#calPrev').click()`); await sleep(400); }
+    await cdp.eval(`(() => { const c = document.querySelector('#calGrid .cal-cell[data-date="${isoThu}"]'); if (c) c.click(); return !!c; })()`);
+    await sleep(600);
+    const cHist = await cdp.eval(`(() => {
       const box = document.querySelector('.ht-cardio');
       if (!box) return null;
       const rows = [...box.querySelectorAll('.ht-row:not(.ht-head-row)')]
         .map(r => [...r.querySelectorAll('.hc')].map(c => c.textContent.trim()));
       const head = document.querySelector('#histHead').textContent.replace(/\\s+/g, ' ');
-      return { rows, head };
+      const cell = document.querySelector('#calGrid .cal-cell[data-date="${isoThu}"]');
+      return { rows, head, cellTag: cell ? ((cell.querySelector('.cs') || {}).textContent || '') : '' };
     })()`);
-    check('历史页能查到有氧记录', !!histCardio && histCardio.rows.length === 2,
-      histCardio ? JSON.stringify(histCardio.rows) : '没有有氧小节');
-    check('有氧显示类型与分钟',
-      !!histCardio && histCardio.rows[0][0] === '慢跑' && /25 分钟/.test(histCardio.rows[0][1]) &&
-      histCardio.rows[1][0] === '骑行' && /40 分钟/.test(histCardio.rows[1][1]),
-      histCardio ? JSON.stringify(histCardio.rows) : '');
-    check('历史标题行统计有氧分钟', !!histCardio && /有氧 65 分钟/.test(histCardio.head),
-      histCardio ? histCardio.head.slice(0, 60) : '');
-    await cdp.shot(path.join(OUT, '04-desktop-history.png'));
+    check('历史页有氧小节显示名称 + 时长',
+      !!cHist && cHist.rows.length === 1 && /波比跳/.test(cHist.rows[0][0]) && /30 分钟/.test(cHist.rows[0][1]),
+      JSON.stringify(cHist && cHist.rows));
+    check('历史标题行统计有氧分钟', !!cHist && /有氧 30 分钟/.test(cHist.head), cHist && cHist.head.slice(0, 60));
+    check('日历格显示当天有氧分钟', !!cHist && /30分/.test(cHist.cellTag), cHist && cHist.cellTag);
+    await cdp.shot(path.join(OUT, '04b-desktop-history-cardio.png'));
+    await clickByText(cdp, '.rail-btn', '训练计划');
+    await sleep(500);
 
     console.log('\n== 8. 刷新后持久化 ==');
     await navTo(cdp, ORIGIN + '/');
@@ -630,7 +768,7 @@ async function main() {
     await sleep(300);
 
     console.log('\n== 8b2. 记录弹窗的边界情况 ==');
-    // 没有力量动作的一天：现在允许打开弹窗只记有氧
+    // 没有安排动作的一天：可以打开弹窗，但只能看到提示（有氧在动作库里选）
     const emptyDay = await cdp.eval(`(() => {
       const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周三');
       const btn = col.querySelector('.rec-btn');
@@ -640,42 +778,29 @@ async function main() {
       return {
         opened: !modal.hidden,
         hint: !!document.querySelector('#recList .rec-empty-hint'),
+        hintText: ((document.querySelector('#recList .rec-empty-hint') || {}).textContent || '').trim(),
         sub: (document.querySelector('#recSub').textContent || '').trim()
       };
     })()`);
-    check('没有力量动作的一天也能打开记录（只记有氧）', emptyDay.opened && emptyDay.hint,
-      emptyDay.sub);
+    check('没有安排动作的一天也能打开记录（提示去动作库选有氧动作）',
+      emptyDay.opened && emptyDay.hint && /看动作/.test(emptyDay.hintText) && /有氧/.test(emptyDay.hintText),
+      emptyDay.hintText || emptyDay.sub);
     await sleep(300);
-
-    // 只填有氧也能保存
-    await cdp.eval(`(() => {
-      document.querySelector('#recAddCardio').click();
-      const row = document.querySelector('#recCardio .rec-cardio-row');
-      row.querySelector('.rec-cardio-type').value = '快走';
-      row.querySelector('.rec-cardio-min').value = '20';
-      return true;
-    })()`);
     await cdp.eval(`document.querySelector('#recSave').click()`);
-    await sleep(800);
-    const cardioOnly = await cdp.eval(`(() => {
-      let logs = null;
-      try { logs = JSON.parse(localStorage.getItem('stronger_state_v3') || 'null'); } catch (e) {}
-      const keys = logs && logs.logs ? Object.keys(logs.logs) : [];
-      const rec = keys.map(k => logs.logs[k]).find(r => r.cardio && r.cardio.some(c => c.type === '快走'));
-      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周三');
-      const sum = col.querySelector('.day-log-sum');
+    await sleep(500);
+    const emptySave = await cdp.eval(`(() => {
+      const t = document.querySelector('#toastHost .toast');
       return {
-        saved: !!rec,
-        items: rec ? (rec.items || []).length : -1,
-        minutes: rec && rec.cardio ? rec.cardio[0].minutes : -1,
-        sum: sum ? sum.textContent.replace(/\\s+/g, ' ').trim() : ''
+        toast: t ? t.textContent.replace(/\\s+/g, ' ').trim() : '',
+        modalOpen: !document.querySelector('#recModal').hidden
       };
     })()`);
-    check('只有有氧也能保存（0 个力量动作）', cardioOnly.saved && cardioOnly.items === 0,
-      'items=' + cardioOnly.items + ' minutes=' + cardioOnly.minutes);
-    check('周记录摘要显示有氧分钟', /有氧 20 分钟/.test(cardioOnly.sum), cardioOnly.sum);
+    check('没有填写内容时拒绝保存', /没有可保存的内容/.test(emptySave.toast), emptySave.toast);
+    check('拒绝保存时弹窗保持打开', emptySave.modalOpen);
+    await cdp.eval(`document.querySelector('#recModal [data-close-rec]').click()`);
+    await sleep(300);
 
-    // 全部组数填 0（且没有有氧）：应拒绝保存并保留原有记录
+    // 全部组数填 0：应拒绝保存并保留原有记录
     await cdp.eval(`(() => {
       const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周一');
       col.querySelector('.rec-btn').click();
@@ -686,8 +811,6 @@ async function main() {
       document.querySelectorAll('#recList .rec-row').forEach(r => {
         r.querySelector('.rec-sets').value = '0';
       });
-      // 有氧行留空（分钟不填 = 不算）
-      document.querySelectorAll('#recCardio .rec-cardio-min').forEach(i => { i.value = ''; });
       return true;
     })()`);
     await cdp.eval(`document.querySelector('#recSave').click()`);
@@ -765,8 +888,7 @@ async function main() {
     const recNames = await cdp.eval(`(() => {
       const snap = JSON.parse(localStorage.getItem('stronger_state_v3') || '{}');
       const logs = snap.logs || {};
-      const iso = Object.keys(logs).sort().pop();
-      const rec = iso ? logs[iso] : null;
+      const rec = logs[${JSON.stringify(iso)}] || null;
       return rec && rec.items ? rec.items.map(x => x.name) : [];
     })()`);
     await ensureDayHasExercise(cdp, '周一');
@@ -1265,35 +1387,60 @@ async function main() {
     await sleep(600);
 
     const recLayout = await cdp.eval(`(() => {
-      const rows = [...document.querySelectorAll('#recList .rec-row')];
+      const rows = [...document.querySelectorAll('#recList .rec-row:not(.is-cardio)')];
+      const first = rows[0];
+      const fields = first ? [...first.querySelectorAll('.rec-field')] : [];
+      const inputTops = fields.map(f => {
+        const inp = f.querySelector('input');
+        return inp ? Math.round(inp.getBoundingClientRect().top) : -1;
+      });
       return {
         n: rows.length,
-        heights: rows.map(r => Math.round(r.getBoundingClientRect().height))
+        heights: rows.map(r => Math.round(r.getBoundingClientRect().height)),
+        labels: fields.map(f => (f.querySelector('span') || {}).textContent || ''),
+        inputTops: inputTops
       };
     })()`);
     check('力量行在手机上高度正常（<=170px）',
       recLayout.n === 0 || Math.max.apply(null, recLayout.heights) <= 170,
       recLayout.n + ' 行 ' + JSON.stringify(recLayout.heights));
-
-    await cdp.eval(`document.querySelector('#recAddCardio').click()`);
+    check('组数/每组/重量三个输入框水平对齐',
+      recLayout.labels.length === 3 &&
+      Math.max.apply(null, recLayout.inputTops) - Math.min.apply(null, recLayout.inputTops) <= 1 &&
+      JSON.stringify(recLayout.labels) === JSON.stringify(['组数', '每组(个)', '重量(kg)']),
+      JSON.stringify(recLayout));
+    await cdp.eval(`document.querySelector('#recModal [data-close-rec]').click()`);
     await sleep(300);
+
+    // 有氧动作行：只一个时长输入框
+    await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === '周四');
+      const b = col && col.querySelector('.rec-btn');
+      if (b) b.click();
+      return !!b;
+    })()`);
+    await sleep(500);
     const cardioLayout = await cdp.eval(`(() => {
-      const row = document.querySelector('#recCardio .rec-cardio-row');
+      const row = document.querySelector('#recList .rec-row.is-cardio');
       if (!row) return null;
       const b = row.getBoundingClientRect();
-      const kids = [...row.children].map(n => {
-        const r = n.getBoundingClientRect();
-        return { y: Math.round(r.y), h: Math.round(r.height), w: Math.round(r.width) };
-      });
-      return { h: Math.round(b.height), kids, cols: getComputedStyle(row).gridTemplateColumns };
+      const fields = [...row.querySelectorAll('.rec-field')];
+      return {
+        h: Math.round(b.height),
+        kind: row.dataset.kind,
+        fields: fields.length,
+        labels: fields.map(f => (f.querySelector('span') || {}).textContent || ''),
+        hasSets: !!row.querySelector('.rec-sets'),
+        hasWeight: !!row.querySelector('.rec-weight'),
+        hasStep: row.querySelectorAll('.step-btn').length === 2,
+        inputType: (row.querySelector('.rec-minutes') || {}).type || ''
+      };
     })()`);
-    check('有氧行是单行三列', !!cardioLayout && cardioLayout.h <= 80 &&
-      (Math.max.apply(null, cardioLayout.kids.map(k => k.y)) -
-       Math.min.apply(null, cardioLayout.kids.map(k => k.y))) <= 12,
-      cardioLayout ? (cardioLayout.h + 'px, cols=' + cardioLayout.cols) : '没有有氧行');
-    check('有氧行没有被命名区域撑出隐式列',
-      !!cardioLayout && cardioLayout.cols.trim().split(/\s+/).length === 3,
-      cardioLayout && cardioLayout.cols);
+    check('有氧动作行只显示 1 个时长输入（带 −/＋ 步进）',
+      !!cardioLayout && cardioLayout.kind === 'cardio' && cardioLayout.fields === 1 &&
+      /时长/.test(cardioLayout.labels[0] || '') && !cardioLayout.hasSets && !cardioLayout.hasWeight &&
+      cardioLayout.hasStep && cardioLayout.inputType === 'number' && cardioLayout.h <= 170,
+      JSON.stringify(cardioLayout));
     await cdp.eval(`document.querySelector('#recModal [data-close-rec]').click()`);
     await sleep(300);
 
@@ -1446,13 +1593,13 @@ async function main() {
     })()`);
     check('小屏点日期后明细自动滚进视野', histSmall.headVisible,
       'headTop=' + histSmall.headTop + ' scrollY=' + histSmall.scrollY);
-    check('力量明细只有「动作 / 组数 / 重量」三列',
-      histSmall.heads.length === 3 && histSmall.heads[0] === '动作' &&
-      histSmall.heads[1] === '组数' && histSmall.heads[2] === '重量',
+    check('力量明细为「动作 / 组数 / 每组 / 重量」四列',
+      histSmall.heads.length === 4 && histSmall.heads[0] === '动作' &&
+      histSmall.heads[1] === '组数' && histSmall.heads[2] === '每组' && histSmall.heads[3] === '重量',
       JSON.stringify(histSmall.heads));
-    check('明细行显示动作名 + 组数 + 重量',
+    check('明细行显示动作名 + 组数 + 每组 + 重量（旧记录每组显示 —）',
       histSmall.rows.length > 0 && /组/.test(histSmall.rows[0][1] || '') &&
-      /kg|自重/.test(histSmall.rows[0][2] || ''),
+      /个|—/.test(histSmall.rows[0][2] || '') && /kg|自重/.test(histSmall.rows[0][3] || ''),
       JSON.stringify(histSmall.rows[0] || null));
     await setViewport(cdp, 412, 915, true);
 

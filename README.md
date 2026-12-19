@@ -1,8 +1,10 @@
 # Stronger · 肌肉动作库 + 训练记录
 
-> 当前版本 **v0.2.4**（网页与安卓同步）
+> 当前版本 **v0.2.8**（网页与安卓同步）
+>
+> 开源协议：代码采用 **MIT License**（第三方素材除外，详见 [NOTICE.md](NOTICE.md)）
 
-交互式人体肌肉 → 训练动作查询器，加上**周训练计划**、**每日组数/重量记录**与**运动历史日历**。
+交互式人体肌肉 → 训练动作查询器，加上**周训练计划**、**每日组数/每组个数/重量记录**与**运动历史日历**。
 网页版与安卓版共用同一套界面与数据模型，**全部素材与数据都在本机，全程离线，不上传任何东西**。
 
 ---
@@ -77,13 +79,14 @@ node server.mjs          # 或 python server.py
   折叠时仍保留一个投放条，拖动作进去照样能加。
 - 每天下面会根据当天动作的目标肌/协同肌**实时生成热身与放松拉伸建议**（含强度与时长）。
 
-#### ① 每日记录（组数 / 重量）
+#### ① 每日记录（组数 / 每组个数 / 重量）
 
 - 点某天标题旁的 **「记录」** 打开记录弹窗，列出当天所有动作。
-- 每个动作填 **组数** 和 **重量(kg)**；组数填 `0` 表示这次没做，不会记入历史。
-- 弹窗底部实时显示「合计 N 个动作 · M 组 · 总容量 X kg」。
+- 每个动作填 **组数**、**每组个数** 和 **重量(kg)**；**组数最多 20**、**每组个数最多 50**；组数填 `0` 表示这次没做，不会记入历史。
+- **组数 / 每组个数** 用输入框两侧的 **− / ＋** 按钮（购物车式步进）增减，按住可连续加减（组数 0–20，每组个数 1–50），也可以直接点输入框用数字键盘输入；**重量只支持数字输入，没有 −/＋**。
+- 弹窗底部实时显示「合计 N 个动作 · M 组 · 总容量 X kg」（总容量 = 组数 × 每组个数 × 重量；旧记录没有每组个数时按 组数 × 重量 兼容）。
 - 保存后当天列头变成 **「已记录 ✓」**，下面显示 `✓ 3 个动作 · 9 组 · 575kg`。
-- 默认值会**沿用上一次**同一动作的组数/重量（界面上会标「沿用上次」），少填很多次。
+- 默认值会**沿用上一次**同一动作的组数/每组个数/重量（界面上会标「沿用上次」），少填很多次。
 - 想改或删：再点一次「记录」，里面可以**删除该日记录**。
 - 记录按**真实日期**保存，所以「上周」也可以补记。
 
@@ -108,16 +111,17 @@ node server.mjs          # 或 python server.py
 | 启动时卡顿帧 | 89% | **25%** |
 
 复现测量：`node android/perf-on-phone.mjs --label=before`（需手机已连 adb）。
-#### ①b 有氧记录（v0.1.2 起）
+#### ①b 有氧记录（动作库里的有氧动作）
 
-同一个「记录」弹窗下半部分就是有氧区，**只填两件事**：
+动作库里已经有 29 个有氧动作（波比跳 / 跳绳 / 登山跑 / 椭圆机等，见「看动作 → 部位：有氧」）。
+记录有氧的方式：**把有氧动作加到计划里**（在看动作页按「有氧」部位筛选 → 点 ＋），然后在「记录」弹窗里：
 
-- **有氧类型**（下拉固定 6 项）：慢跑 / 爬坡 / 爬楼 / 快走 / 椭圆机 / 骑行；
-- **时长**：整数分钟（1–600）。
+- 有氧动作那一行**只显示「时长(分)」一个输入框**（不再显示组数/每组/重量），整数分钟，**1–200**，最多可记 200 分钟；
+- 同样支持 **− / ＋ 步进（按住连续加减）+ 数字键盘输入**（1–200 整数分钟）；
+- 底部「合计」会一起显示有氧分钟：`合计：3 个动作 · 9 组 · 总容量 1650 kg · 有氧 30 分钟`；
+- **只有有氧动作的日子**（休息日去跑个步）也能正常记录与查看。
 
-点「＋ 添加有氧」可以加多条（例如先慢跑再骑行），每条都能单独删除。
-甚至**没有力量动作的日子**（休息日、或只去跑了个步）也能打开记录、只填有氧保存。
-底部「合计」会一起显示：`合计：3 个动作 · 9 组 · 总容量 575 kg · 有氧 65 分钟`。
+> 记录弹窗底部原来的「＋ 添加有氧」区块（旧的 6 种类型下拉）**已移除**；旧版本已保存的独立有氧记录（慢跑/骑行等类型+分钟）仍会在历史页显示、计入统计，不会丢失。
 
 #### ② 连续两天重复肌群提醒（只提醒，不阻止保存）
 
@@ -138,8 +142,8 @@ node server.mjs          # 或 python server.py
 ### 3. 运动历史
 
 - 上方是**月历**：有记录的日子显示绿点 + 当天总组数（只做有氧则显示分钟数）；今天有蓝框，选中日期是红框。
-- 下方是**选中那天的明细**：上半部分是力量动作（只显示 **动作名称 / 组数 / 重量**），
-  下半部分是有氧（只显示 **类型 / 时长**）；都不展示动图，符合「只看关键信息」。
+- 下方是**选中那天的明细**：上半部分是力量动作（只显示 **动作名称 / 组数 / 每组 / 重量**，旧记录没有每组个数时显示 —），
+  下半部分是有氧动作（只显示 **动作名称 / 时长**；旧版独立有氧记录也在此显示）；都不展示动图，符合「只看关键信息」。
 - 顶部还有「本月练了 N 天 · 累计 M 组 · 有氧 K 分钟」的小结，可翻看往月。
 
 ---
@@ -179,12 +183,12 @@ node tools/test-all.mjs
 | 安全自查 `tools/security-check.mjs` | 无外网地址/无 eval/无 XHR·WebSocket·Beacon、innerHTML 只拼字面量、服务只绑 127.0.0.1、安卓零权限与外跳拦截 | 34 |
 | APK 校验 `tools/verify-apk.mjs` | 零权限、内嵌 1324 个动图与全部资源、未打包用户数据、v2+v3 签名、与当前源码一致 | 24 |
 | 打包网页 `tools/verify-packaged-web.mjs` | 从 APK 里取出 `assets/www` 跑起来：21 肌肉 / 1324 动作 / 每个动作带来源 / 29 个有氧动作 / 3D 渲染 / 能写数据 / 无缺失资源 | 12 |
-| 网页端到端 `tools/e2e.mjs` | 真实 Edge 走完整流程（见下）+ 4 种宽度布局检查 | 146 |
+| 网页端到端 `tools/e2e.mjs` | 真实 Edge 走完整流程（见下）+ 4 种宽度布局检查 | 158 |
 | 安卓单元测试 `android/run-tests.cmd` | Robolectric：零权限、只加载内嵌资源、私有目录存储、JS 桥注入、拒非法 JSON | 13 |
 | 真机冒烟 `android/test-on-phone.mjs` | Redmi Note 8 Pro / Android 11 / WebView 87：启动、切页、横屏、返回键、重启持久化 | 17 |
 
 网页端到端会驱动本机 Edge 跑：选肌肉 → 出动作 → 加入池 → 分到周一/周二 →
-触发重复肌群提醒 → 记录组数重量 → 休息日标记 → 提醒随动作消失/恢复 →
+触发重复肌群提醒 → 记录组数/每组个数/重量 → 休息日标记 → 提醒随动作消失/恢复 →
 重开记录/切上一周补记（沿用上次）→ 删除记录 → 历史页日历与明细 →
 刷新后数据仍在 → 1440/768/412/360px 无横向溢出。
 
@@ -257,21 +261,40 @@ Stronger/
 
 ---
 
-## 八、素材来源与版权
+## 八、开源协议（License）
 
-| 内容 | 来源 |
-|---|---|
-| 解剖插图 | Wikimedia Commons — *Bougle, Human muscular system, anterior/posterior*（公有领域，基于 Gray's Anatomy 1918） |
-| 动作数据 / 动图 | [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（源数据 1324 个；媒体版权 © Gym Visual — <https://gymvisual.com/>）；其中 29 个有氧动作（波比跳 / 跳绳 / 登山跑等）在 v0.2.3 补回，归入「有氧」部位 |
-| 动作中文说明 | 上述数据集自带的中文分步指令 |
-| 难度 / 复合-孤立分类 | [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) 的 `level` / `mechanic` 字段 |
-| 技术要领 | 按 ACE Fitness Exercise Library 与 NSCA《Exercise Technique Manual for Resistance Training》的要点框架编写的中文说明 |\n\n**每个动作都带 `source` 字段**（`assets/data/exercises.json`）：`dataset` / `datasetUrl` / `media` / `attribution` / `levelFrom`（`free-exercise-db` 或 `Stronger 规则推断`）/ `techniqueFrom`（参考 ACE Fitness 与 NSCA）。App 里在动作列表底部和每个动作详情弹窗的「来源」区展示。
-
-本项目仅供个人与熟人自用，不做商用分发。
+- **Stronger 自己的代码与原创内容**（HTML/CSS/JS、安卓 Java 代码、脚本、文档、计划/热身数据、UI/Logo 等）采用 **MIT License**，见 [LICENSE](LICENSE)：
+  你可以自由使用、复制、修改、合并、发布、分发、再许可和/或销售，只需保留版权与许可声明；软件按「原样」提供，不附带任何担保。
+- **第三方素材不在 MIT 范围内**（详见 [NOTICE.md](NOTICE.md) 和 [`licenses/`](licenses/)）：
+  - `assets/gifs/` 的 1324 个动图（全部 180×180）：**© Gym visual — <https://gymvisual.com/>**，经 hasaneyldrm/exercises-dataset 的媒体许可附带提供；再分发/商用请阅读 Gym Visual 条款，必要时自行取得授权；
+  - `assets/data/exercises.json` 的数据：来自 hasaneyldrm/exercises-dataset（**MIT**，© 2026 Hasan Emir Yıldırım，媒体除外）；部分难度/类型来自 free-exercise-db（**Unlicense**）；
+  - `assets/vendor/three.min.js`：**MIT**（Three.js Authors）；
+  - `assets/models/body.bin`：由 3d66 的 OBJ 模型转换，**原始许可尚未确认**，不在 MIT 范围内（建议确认或替换后再大规模分发）；
+  - 仓库里 `assets/img/*`、`肌肉展示图.jpeg` 等图片的许可见 NOTICE.md。
+- **允许他人下载、安装、使用**：仓库代码与 Release 里的 APK 可被任何人免费下载/安装/使用，MIT 允许其使用、修改和再分发（保留声明即可）。APK 里已保留 Gym Visual / hasaneyldrm 的归属说明；如要商用或公开再分发，请先处理上面第三方素材的许可。
+- 本工具是训练记录/查询工具，不构成医疗建议；因使用产生的风险由使用者自行承担。作者不对使用或误用负责。
 
 ---
 
-## 九、重新构建素材（一般不需要）
+## 九、素材来源与版权
+
+| 内容 | 来源 | 许可 |
+|---|---|---|
+| 解剖插图（仓库内，不进 APK） | Wikimedia Commons — *Bougle, Human muscular system, anterior/posterior*（基于 Gray's Anatomy 1918） | 公有领域 |
+| 动作数据 / 动图 | [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（源数据 1324 个；其中 29 个有氧动作在 v0.2.3 补回，归入「有氧」部位） | 数据 **MIT**（© 2026 Hasan Emir Yıldırım）；动图 **© Gym visual**（媒体例外，非 MIT） |
+| 动作中文说明 | 上述数据集自带的中文分步指令 | MIT（数据集数据部分） |
+| 难度 / 复合-孤立分类 | [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) 的 `level` / `mechanic` 字段 | Unlicense（公有领域） |
+| 3D 人体模型 | `assets/models/body.bin` 由 3d66 OBJ 模型转换（见 `assets/js/figure3d.js` 头部）；`muscles.json` 在其上生成 | **原始许可待确认**（不在 MIT 范围内） |
+| 3D 渲染 | `assets/vendor/three.min.js` | MIT（Three.js Authors） |
+| 技术要领 | 按 ACE Fitness Exercise Library 与 NSCA《Exercise Technique Manual for Resistance Training》的要点框架编写的中文说明 | Stronger 原创；无隶属/背书关系 |
+
+**每个动作都带 `source` 字段**（`assets/data/exercises.json`）：`dataset` / `datasetUrl` / `media` / `attribution` / `levelFrom`（`free-exercise-db` 或 `Stronger 规则推断`）/ `techniqueFrom`（参考 ACE Fitness 与 NSCA）。App 里在动作列表底部和每个动作详情弹窗的「来源」区展示。
+
+完整第三方说明见 [NOTICE.md](NOTICE.md)；上游许可原文见 [`licenses/`](licenses/)。
+
+---
+
+## 十、重新构建素材（一般不需要）
 
 素材库已随项目保存，日常使用不需要执行。仅在更新数据时运行：
 
