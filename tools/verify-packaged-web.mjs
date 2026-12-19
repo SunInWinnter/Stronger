@@ -195,6 +195,16 @@ try {
     srcInfo.withSource + ' / ' + srcInfo.total);
   check('已补齐 29 个有氧动作', srcInfo.cardio === 29, String(srcInfo.cardio));
 
+  const licFile = path.join(WEBROOT, 'assets', 'data', 'licenses.json');
+  const licData = fs.existsSync(licFile) ? JSON.parse(fs.readFileSync(licFile, 'utf8')) : null;
+  check('打包内含许可文本（LICENSE / NOTICE.md / licenses/ + licenses.json）',
+    !!licData && Array.isArray(licData.files) && licData.files.length === 6 &&
+    licData.files.some(f => /MIT License/.test(f.text) && /Permission is hereby granted/.test(f.text)) &&
+    fs.existsSync(path.join(WEBROOT, 'LICENSE')) &&
+    fs.existsSync(path.join(WEBROOT, 'NOTICE.md')) &&
+    fs.existsSync(path.join(WEBROOT, 'licenses', 'three.js-LICENSE.txt')),
+    licData ? licData.files.length + ' 份文本' : '缺失');
+
   await sleep(2500);
   check('3D 人体渲染（WebGL canvas）',
     await cdp.eval(`!!document.querySelector('#figHost .fig3d-canvas')`));
@@ -226,6 +236,30 @@ try {
 
   const backend = await cdp.eval(`window.StrongerStore ? window.StrongerStore.backend : null`);
   check('无服务时自动回退 localStorage 后端', backend === 'local', String(backend));
+
+  const about = await cdp.eval(`(() => {
+    const b = document.querySelector('#btnAbout');
+    if (!b) return { click: false };
+    b.click();
+    const m = document.querySelector('#aboutModal');
+    const txt = m ? m.textContent : '';
+    const r = {
+      click: true,
+      open: !!m && !m.hidden,
+      mit: /MIT License/.test(txt),
+      perm: /Permission is hereby granted/.test(txt),
+      gym: /Gym visual/.test(txt),
+      notice: /NOTICE/.test(txt),
+      details: m ? m.querySelectorAll('.lic-item').length : 0
+    };
+    const c = document.querySelector('#aboutModal [data-close-about]');
+    if (c) c.click();
+    r.closed = !document.querySelector('#aboutModal') || document.querySelector('#aboutModal').hidden;
+    return r;
+  })()`);
+  check('「关于」弹窗可在打包版中打开并显示许可全文',
+    about.click && about.open && about.mit && about.perm && about.gym && about.notice &&
+    about.details === 6 && about.closed, JSON.stringify(about));
 
   const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
   await fsp.writeFile(path.join(ROOT, '.e2e', '09-packaged-web.png'),

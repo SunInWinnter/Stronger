@@ -1,6 +1,6 @@
 {
   "name": "stronger-local",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "private": true,
   "license": "MIT",
   "description": "Stronger 肌肉动作库 · 纯本地离线健身计划与训练记录（零依赖本地服务器 + 安卓壳）",
@@ -14,7 +14,8 @@
     "test:security": "node tools/security-check.mjs",
     "test:apk": "node tools/verify-apk.mjs",
     "test:packaged": "node tools/verify-packaged-web.mjs",
-    "sync:android": "node tools/sync-web.mjs"
+    "sync:android": "node tools/sync-web.mjs",
+    "build:licenses": "node tools/build-licenses.mjs"
   },
   "engines": {
     "node": ">=18"

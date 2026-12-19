@@ -1,6 +1,6 @@
 # Stronger · 肌肉动作库 + 训练记录
 
-> 当前版本 **v0.2.8**（网页与安卓同步）
+> 当前版本 **v0.2.9**（网页与安卓同步）
 >
 > 开源协议：代码采用 **MIT License**（第三方素材除外，详见 [NOTICE.md](NOTICE.md)）
 
@@ -28,6 +28,14 @@ node server.mjs          # 或 python server.py
 ---
 
 ## 二、三个页面
+
+### 0. 关于 / 开源许可（顶栏右上角「关于」）
+
+- 点顶栏的 **「关于」** 打开弹窗：显示版本号、作者、项目地址、MIT 许可全文、
+  NOTICE（第三方素材说明）与上游许可原文（hasaneyldrm/exercises-dataset、free-exercise-db、three.js）。
+- 这些文本在打包时就写进 APK（`assets/www/LICENSE`、`NOTICE.md`、`licenses/`、`assets/data/licenses.json`），
+  **离线可看**；对应源文件在仓库根目录和 `licenses/`。
+- 修改许可后重新生成：`node tools/build-licenses.mjs`（`android/build-apk.cmd` 会自动执行）。
 
 ### 1. 锻炼说明
 
@@ -217,7 +225,10 @@ android/install-phone.cmd # USB 连手机，一键安装并启动
 
 ```
 Stronger/
-├── index.html                  入口页面（三个页面 + 两个弹窗）
+├── index.html                  入口页面（三个页面 + 三个弹窗）
+├── LICENSE                     MIT 许可全文（代码/原创内容）
+├── NOTICE.md                   第三方素材与许可说明
+├── licenses/                   上游许可原文（exercises-dataset / free-exercise-db / three.js）
 ├── 启动本地服务.cmd            Windows 一键起本地服务
 ├── server.mjs                  Node 本地服务（零依赖，推荐）
 ├── server.py                   Python 本地服务（等价实现）
@@ -231,6 +242,7 @@ Stronger/
 │   │   ├── muscles.json        21 块肌肉
 │   │   ├── exercises.json      1324 个动作（含中文步骤与技术要领）
 │   │   ├── warmups.json        热身/放松建议库
+│   │   ├── licenses.json       关于页的许可文本（build-licenses.mjs 生成）
 │   │   └── state.json          ← 你的数据（运行时生成，不进 APK）
 │   ├── figures/                分块肌肉板 SVG（无 WebGL 时兜底）
 │   ├── img/                    旧版解剖原画（运行时已不用，不进 APK）
@@ -239,11 +251,12 @@ Stronger/
 ├── android/                    安卓工程（见 android/README.md）
 ├── tools/
 │   ├── test-all.mjs            一条命令跑完全部测试
-│   ├── e2e.mjs                 网页端到端测试（真实 Edge）
+│   ├── e2e.mjs                 网页端到端测试（真实 Edge，162 项）
 │   ├── security-check.mjs      静态安全自查（34 项）
-│   ├── verify-apk.mjs          APK 内容/权限/签名校验（24 项）
-│   ├── verify-packaged-web.mjs 验证打进 APK 的网页能跑（10 项）
-│   ├── sync-web.mjs            把网页资源同步进安卓工程
+│   ├── verify-apk.mjs          APK 内容/权限/签名校验（28 项）
+│   ├── verify-packaged-web.mjs 验证打进 APK 的网页能跑（14 项）
+│   ├── build-licenses.mjs      生成关于页用的 assets/data/licenses.json
+│   ├── sync-web.mjs            把网页资源同步进安卓工程（含许可文本）
 │   ├── make-keystore.mjs       生成签名密钥（只需一次）
 │   └── ...
 ├── scripts/                    数据构建脚本（更新素材时才用）

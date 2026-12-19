@@ -7,7 +7,8 @@
  * 只复制运行时真正需要的文件：
  *   index.html / assets/css / assets/js / assets/vendor / assets/figures
  *   assets/gifs（全部动作动图）/ assets/models（3D 人体）
- *   assets/data 里仅 muscles/exercises/warmups 三个数据文件
+ *   assets/data 里仅 muscles/exercises/warmups/licenses 四个数据文件
+ *   开源许可文本：LICENSE / NOTICE.md / licenses/*（供 App「关于」页与合规分发）
  *
  * 明确排除：
  *   assets/img（3D 改造前的旧解剖图片，运行时已不用，13MB）
@@ -23,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WWW = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'www');
 const CHECK_ONLY = process.argv.includes('--check');
 
-const DATA_FILES = ['muscles.json', 'exercises.json', 'warmups.json'];
+const DATA_FILES = ['muscles.json', 'exercises.json', 'warmups.json', 'licenses.json'];
 const MODEL_FILES = ['body.bin', 'muscles.json'];
 
 const dirs = [
@@ -80,6 +81,9 @@ if (!CHECK_ONLY) {
 ensureDir(WWW);
 
 copyFile('index.html');
+copyFile('LICENSE');
+copyFile('NOTICE.md');
+copyDir('licenses');
 for (const d of dirs) copyDir(d);
 for (const f of DATA_FILES) copyFile('assets/data/' + f);
 for (const f of MODEL_FILES) copyFile('assets/models/' + f);

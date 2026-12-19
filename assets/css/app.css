@@ -2190,6 +2190,48 @@ body.dnd-on .mini-ex { cursor: grabbing; }
   color: var(--fg-mute);
   border-top: 1px solid var(--line-soft);
 }
+/* ---------------- 关于 / 开源许可弹窗 ---------------- */
+.about-card { width: min(720px, 96vw); }
+.about-title { margin: 0 0 4px; font-size: 18px; }
+.about-sub { margin: 0 0 8px; font-size: 12px; color: var(--fg-mute); }
+.about-note { margin: 0 0 8px; font-size: 12px; line-height: 1.65; color: var(--fg-dim); }
+.about-repo { margin: 0 0 4px; font-size: 11.5px; color: var(--fg-mute); word-break: break-all; }
+.lic-item {
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #171b23;
+  overflow: hidden;
+}
+.lic-item > summary {
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-dim);
+  list-style: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.lic-item > summary::before { content: '▸'; color: var(--fg-mute); font-size: 11px; }
+.lic-item[open] > summary::before { content: '▾'; }
+.lic-item > summary::-webkit-details-marker { display: none; }
+.lic-text {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px dashed var(--line-soft);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 280px;
+  overflow: auto;
+  font-family: ui-monospace, Consolas, 'Courier New', monospace;
+}
+.about-close { margin-top: 12px; }
+@media (max-width: 700px) {
+  .lic-text { max-height: 220px; font-size: 10.5px; }
+}
 .result-head .m-inline { font-size: 11.5px; }
 .m-source { border-top: 1px dashed var(--line-soft); }
 .m-source .src-links { font-size: 11px; color: var(--fg-mute); word-break: break-all; }

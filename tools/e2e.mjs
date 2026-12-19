@@ -353,6 +353,50 @@ async function main() {
     const threeMode = await cdp.eval(`!!document.querySelector('#figHost .fig3d-canvas')`);
     check('3D 人体使用 WebGL 渲染', threeMode, threeMode ? 'canvas' : 'SVG 回退');
 
+    console.log('\n== 1b. 关于 / 开源许可 ==');
+    const about = await cdp.eval(`(() => {
+      const b = document.querySelector('#btnAbout');
+      if (!b) return { click: false };
+      b.click();
+      const m = document.querySelector('#aboutModal');
+      if (!m || m.hidden) return { click: true, open: false };
+      const txt = m.textContent || '';
+      return {
+        click: true,
+        open: true,
+        title: (m.querySelector('#aboutTitle') || {}).textContent || '',
+        sub: (m.querySelector('.about-sub') || {}).textContent || '',
+        hasMIT: /MIT License/.test(txt),
+        hasPermission: /Permission is hereby granted/.test(txt),
+        hasGymVisual: /Gym visual/.test(txt),
+        hasNotice: /NOTICE/.test(txt),
+        hasRepo: txt.includes('github.com/SunInWinnter/Stronger'),
+        details: m.querySelectorAll('.lic-item').length,
+        openDetails: m.querySelectorAll('.lic-item[open]').length
+      };
+    })()`);
+    check('顶栏「关于」按钮能打开关于弹窗', about.click && about.open && /Stronger/.test(about.title || ''), JSON.stringify(about));
+    check('关于页显示版本 / 项目地址 / MIT 全文 / Gym Visual 署名',
+      /版本 v\d+\.\d+\.\d+/.test(about.sub || '') && about.hasMIT && about.hasPermission &&
+      about.hasGymVisual && about.hasNotice && about.hasRepo && about.details === 6 && about.openDetails >= 1,
+      JSON.stringify(about).slice(0, 300));
+    const aboutClosed = await cdp.eval(`(() => {
+      const b = document.querySelector('#aboutModal [data-close-about]');
+      if (b) b.click();
+      const m = document.querySelector('#aboutModal');
+      return !m || m.hidden;
+    })()`);
+    check('关于弹窗可以关闭', aboutClosed);
+    const licManifest = await cdp.eval(`fetch('assets/data/licenses.json').then(r => r.json()).then(j => ({
+      version: j.version,
+      n: (j.files || []).length,
+      ids: (j.files || []).map(f => f.id),
+      mitOk: (j.files || []).some(f => /MIT License/.test(f.text) && /Permission is hereby granted/.test(f.text)),
+      gymOk: (j.files || []).some(f => /Gym visual/.test(f.text))
+    }))`);
+    check('许可清单 licenses.json 含 6 份文本（MIT 全文 + 第三方说明）',
+      licManifest.n === 6 && licManifest.mitOk && licManifest.gymOk, JSON.stringify(licManifest));
+
     console.log('\n== 2. 选择肌肉并匹配动作 ==');
     const picked = await clickByText(cdp, '#figHost .flab', '胸大肌');
     check('点击肌肉标签', picked);

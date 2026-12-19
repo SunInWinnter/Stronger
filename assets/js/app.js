@@ -9,9 +9,9 @@
 (function () {
   'use strict';
 
-  var DATA = { muscles: null, exercises: null, warmups: null };
+  var DATA = { muscles: null, exercises: null, warmups: null, licenses: null };
 
-  var APP_VERSION = '0.2.8';
+  var APP_VERSION = '0.2.9';
 
   var state = {
     selected: new Set(),
@@ -972,6 +972,59 @@
 
   function closeModal() {
     $('#modal').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  /* ==================================================== 关于 / 开源许可
+   * 许可文本来自 assets/data/licenses.json（由 tools/build-licenses.mjs 从
+   * LICENSE / NOTICE.md / licenses/* 生成并随 APK 打包）。 */
+  function openAbout() {
+    var modal = $('#aboutModal');
+    var body = $('#aboutBody');
+    if (!modal || !body) return;
+    var L = DATA.licenses;
+    clear(body);
+
+    var h = el('h3', 'about-title', 'Stronger · 肌肉动作库');
+    h.id = 'aboutTitle';
+    body.appendChild(h);
+
+    if (L) {
+      body.appendChild(el('p', 'about-sub',
+        '版本 v' + L.version + ' · 作者 ' + L.holder + ' · 全部数据本地离线，不联网'));
+      body.appendChild(el('p', 'about-note', L.summary || ''));
+      body.appendChild(el('p', 'about-repo', '项目地址：' + L.repo));
+      body.appendChild(el('p', 'about-repo', '动图署名：© Gym visual — gymvisual.com'));
+    } else {
+      body.appendChild(el('p', 'about-note',
+        '许可数据未能加载；仓库根目录的 LICENSE、NOTICE.md 与 licenses/ 里有完整文本。'));
+    }
+
+    var files = (L && Array.isArray(L.files)) ? L.files : [];
+    files.forEach(function (f, i) {
+      var d = document.createElement('details');
+      d.className = 'lic-item';
+      if (i === 0) d.open = true;
+      d.appendChild(el('summary', null, f.title || f.id));
+      var pre = document.createElement('pre');
+      pre.className = 'lic-text';
+      pre.textContent = f.text || '';
+      d.appendChild(pre);
+      body.appendChild(d);
+    });
+
+    var close = el('button', 'btn ghost about-close', '关闭');
+    close.type = 'button';
+    close.addEventListener('click', closeAbout);
+    body.appendChild(close);
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAbout() {
+    var modal = $('#aboutModal');
+    if (modal) modal.hidden = true;
     document.body.style.overflow = '';
   }
 
@@ -2404,11 +2457,13 @@
       loadJSON('assets/data/muscles.json'),
       loadJSON('assets/data/exercises.json'),
       loadJSON('assets/data/warmups.json'),
-      fetchFig('ant')
+      fetchFig('ant'),
+      loadJSON('assets/data/licenses.json').catch(function () { return null; })
     ]).then(function (res) {
       DATA.muscles = res[0];
       DATA.exercises = res[1];
       DATA.warmups = res[2];
+      DATA.licenses = res[4] || null;
       figCache.ant = res[3];
 
       DATA.muscles.forEach(function (m) { muscleIndex[m.key] = m; });
@@ -2586,9 +2641,14 @@
       $$('#modal [data-close]').forEach(function (b) {
         b.addEventListener('click', closeModal);
       });
+      $('#btnAbout').addEventListener('click', openAbout);
+      $$('#aboutModal [data-close-about]').forEach(function (b) {
+        b.addEventListener('click', closeAbout);
+      });
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
         if (!$('#movePop').hidden) { closeMovePop(); return; }
+        if (!$('#aboutModal').hidden) { closeAbout(); return; }
         if (!$('#recModal').hidden) { closeRecord(); return; }
         if (!$('#modal').hidden) closeModal();
       });
@@ -2596,6 +2656,7 @@
       // 安卓返回键：先关弹层，再交给原生决定是否退出
       window.__strongerBack = function () {
         if (!$('#movePop').hidden) { closeMovePop(); return true; }
+        if (!$('#aboutModal').hidden) { closeAbout(); return true; }
         if (!$('#recModal').hidden) { closeRecord(); return true; }
         if (!$('#modal').hidden) { closeModal(); return true; }
         if (!$('#pageTrain').classList.contains('active')) {

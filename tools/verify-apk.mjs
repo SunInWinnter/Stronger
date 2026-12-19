@@ -85,6 +85,10 @@ check('动作库 assets/www/assets/data/exercises.json', has('assets/www/assets/
 check('肌肉表 assets/www/assets/data/muscles.json', has('assets/www/assets/data/muscles.json'));
 check('热身库 assets/www/assets/data/warmups.json', has('assets/www/assets/data/warmups.json'));
 check('3D 人体 assets/www/assets/models/body.bin', has('assets/www/assets/models/body.bin'));
+check('开源许可文本 assets/www/LICENSE', has('assets/www/LICENSE'));
+check('第三方素材说明 assets/www/NOTICE.md', has('assets/www/NOTICE.md'));
+check('上游许可文本 assets/www/licenses/three.js-LICENSE.txt', has('assets/www/licenses/three.js-LICENSE.txt'));
+check('关于页许可数据 assets/www/assets/data/licenses.json', has('assets/www/assets/data/licenses.json'));
 
 const gifs = entries.filter((e) => e.startsWith('assets/www/assets/gifs/') && e.endsWith('.gif'));
 check('全部 1324 个动作动图', gifs.length === 1324, gifs.length + ' 个');

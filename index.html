@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff4d4d'/%3E%3Ctext x='32' y='46' font-size='38' font-weight='700' font-family='system-ui,sans-serif' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <title>Stronger · 肌肉动作库</title>
-<link rel="stylesheet" href="assets/css/app.css?v=0.2.8">
+<link rel="stylesheet" href="assets/css/app.css?v=0.2.9">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
     <div class="stat"><b id="statMuscle">0</b><span>可选肌肉</span></div>
     <div class="stat"><b id="statEx">0</b><span>动作库</span></div>
     <button id="btnClear" class="btn ghost" type="button">清空选择</button>
+    <button id="btnAbout" class="btn ghost tiny" type="button" title="关于与开源许可">关于</button>
   </div>
 </header>
 
@@ -172,6 +173,15 @@
   </div>
 </div>
 
+<!-- 关于 / 开源许可弹窗 -->
+<div class="modal" id="aboutModal" hidden>
+  <div class="modal-backdrop" data-close-about></div>
+  <div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <button class="modal-close" type="button" data-close-about aria-label="关闭">×</button>
+    <div class="modal-body" id="aboutBody"></div>
+  </div>
+</div>
+
 <!-- 记录组数/重量弹窗 -->
 <div class="modal" id="recModal" hidden>
   <div class="modal-backdrop" data-close-rec></div>
@@ -197,9 +207,9 @@
 <!-- 轻提示 -->
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
-<script src="assets/vendor/three.min.js?v=0.2.8"></script>
-<script src="assets/js/store.js?v=0.2.8"></script>
-<script src="assets/js/figure3d.js?v=0.2.8"></script>
-<script src="assets/js/app.js?v=0.2.8"></script>
+<script src="assets/vendor/three.min.js?v=0.2.9"></script>
+<script src="assets/js/store.js?v=0.2.9"></script>
+<script src="assets/js/figure3d.js?v=0.2.9"></script>
+<script src="assets/js/app.js?v=0.2.9"></script>
 </body>
 </html>

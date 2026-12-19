@@ -23,6 +23,8 @@ set "TMP=%TC%\tmp"
 set "PATH=%JAVA_HOME%\bin;%ANDROID_SDK_ROOT%\platform-tools;%ANDROID_SDK_ROOT%\build-tools\34.0.0;%TC%\gradle-8.9\bin;%PATH%"
 
 echo [1/4] Syncing web assets into the Android project...
+call node tools\build-licenses.mjs
+if errorlevel 1 goto fail
 call node tools\sync-web.mjs
 if errorlevel 1 goto fail
 
