@@ -1,6 +1,6 @@
 {
   "name": "stronger-local",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "private": true,
   "license": "MIT",
   "description": "Stronger 肌肉动作库 · 纯本地离线健身计划与训练记录（零依赖本地服务器 + 安卓壳）",

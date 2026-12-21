@@ -1913,6 +1913,261 @@ async function main() {
       }
     }
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+    console.log('\n== 12. 计划页：点图看详情 / 卡片上单独改这个动作的记录 ==');
+    await setViewport(cdp, 412, 915, true);
+    await clickByText(cdp, '.rail-btn', '训练计划');
+    await sleep(700);
+    await cdp.eval(`(() => {
+      const b = document.querySelector('#btnFoldAll');
+      if (b && /展开全部/.test(b.textContent)) b.click();
+      return true;
+    })()`);
+    await sleep(600);
+
+    const pickCard = () => cdp.eval(`(() => {
+      const cols = [...document.querySelectorAll('#weekBoard .day-col')];
+      let best = null;
+      for (const c of cols) {
+        const cards = [...c.querySelectorAll('.day-drop .mini-ex')];
+        if (!cards.length) continue;
+        if (!best || cards.length > best.count) {
+          const card = cards[0];
+          best = {
+            day: c.dataset.day,
+            count: cards.length,
+            id: card.dataset.id,
+            name: (card.querySelector('.mini-ex-name') || {}).textContent || '',
+            chip: ((card.querySelector('.mini-rec') || {}).textContent || '').trim()
+          };
+        }
+      }
+      return best;
+    })()`);
+    let target = await pickCard();
+    if (!target) {
+      await addNamedExerciseToDay(cdp, '周一', '卷腹');
+      await cdp.eval(`(() => {
+        const b = document.querySelector('#btnFoldAll');
+        if (b && /展开全部/.test(b.textContent)) b.click();
+        return true;
+      })()`);
+      await sleep(600);
+      target = await pickCard();
+    }
+
+    const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const dObj = new Date(iso + 'T00:00:00');
+    dObj.setDate(dObj.getDate() + dayNames.indexOf(target.day));
+    const tIso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-` +
+      `${String(dObj.getDate()).padStart(2, '0')}`;
+
+    // 1) 点卡片图片 → 动作详情弹窗
+    const imgClick = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      const img = card && card.querySelector('img');
+      if (!img) return { ok: false };
+      img.click();
+      const m = document.querySelector('#modal');
+      const body = document.querySelector('#modalBody');
+      return {
+        ok: true,
+        open: !!m && !m.hidden,
+        title: ((body && body.querySelector('h3')) || {}).textContent || '',
+        text: (body || {}).textContent || ''
+      };
+    })()`);
+    check('点计划卡片图片会打开这个动作的详情',
+      imgClick.ok && imgClick.open && imgClick.title.includes(target.name) && imgClick.text.length > 20,
+      JSON.stringify({ name: target.name, title: imgClick.title }).slice(0, 200));
+    await cdp.eval(`(() => {
+      const b = document.querySelector('#modal [data-close]');
+      if (b) b.click();
+      return true;
+    })()`);
+    await sleep(350);
+
+    // 2) 点卡片上的记录位置 → 只显示该动作一行的记录弹窗
+    const chip = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      const b = card && card.querySelector('.mini-rec');
+      if (!b) return { hasChip: false };
+      const chipBefore = b.textContent.trim();
+      b.click();
+      const m = document.querySelector('#recModal');
+      const rows = m ? [...m.querySelectorAll('#recList .rec-row')] : [];
+      const r0 = rows[0];
+      const del = document.querySelector('#recDel');
+      return {
+        hasChip: true, chipBefore,
+        open: !!m && !m.hidden,
+        title: (document.querySelector('#recTitle') || {}).textContent || '',
+        sub: (document.querySelector('#recSub') || {}).textContent || '',
+        rows: rows.length,
+        kind: r0 ? r0.dataset.kind : '',
+        id: r0 ? r0.dataset.id : '',
+        delText: del ? del.textContent : '',
+        delHidden: del ? del.hidden : true
+      };
+    })()`);
+    check('点卡片上的记录位置只打开这个动作的单行记录弹窗',
+      chip.hasChip && chip.open && chip.rows === 1 && chip.id === target.id &&
+      chip.title.includes(target.name) && /只修改/.test(chip.sub || ''),
+      JSON.stringify(chip).slice(0, 300));
+
+    // 3) 单独修改 → 保存，只改这个动作，其它动作不变
+    const beforeLog = await cdp.eval(`(() => {
+      const s = JSON.parse(localStorage.getItem('stronger_state_v3') || '{}');
+      const l = s.logs && s.logs[${JSON.stringify(tIso)}];
+      return l ? l.items || [] : [];
+    })()`);
+    const editKind = await cdp.eval(`(() => {
+      const row = document.querySelector('#recList .rec-row');
+      const out = { kind: row.dataset.kind };
+      if (out.kind === 'cardio') {
+        const mm = row.querySelector('.rec-minutes');
+        mm.value = '45'; mm.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        const s = row.querySelector('.rec-sets'), r = row.querySelector('.rec-reps'), w = row.querySelector('.rec-weight');
+        w.value = '77.5'; w.dispatchEvent(new Event('input', { bubbles: true }));
+        s.value = '6'; r.value = '12';
+      }
+      out.total = (document.querySelector('#recTotal') || {}).textContent || '';
+      return out;
+    })()`);
+    await cdp.eval(`document.querySelector('#recSave').click()`);
+    await sleep(900);
+    const afterSave = await cdp.eval(`(() => {
+      const s = JSON.parse(localStorage.getItem('stronger_state_v3') || '{}');
+      const l = s.logs && s.logs[${JSON.stringify(tIso)}];
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      const b = card && card.querySelector('.mini-rec');
+      return { items: l ? l.items || [] : [], chip: b ? b.textContent.trim() : '' };
+    })()`);
+    const afterTarget = afterSave.items.find(r => r.id === target.id);
+    const editedOk = editKind.kind === 'cardio'
+      ? (!!afterTarget && afterTarget.minutes === 45 && afterTarget.sets === undefined)
+      : (!!afterTarget && afterTarget.sets === 6 && afterTarget.reps === 12 && afterTarget.weight === 77.5);
+    const editOthersBefore = beforeLog.filter(r => r.id !== target.id);
+    const editOthersAfter = afterSave.items.filter(r => r.id !== target.id);
+    const sameOthers = (items) => editOthersBefore.length === items.length &&
+      editOthersBefore.every(b => {
+        const a = items.find(x => x.id === b.id);
+        return a && JSON.stringify(a) === JSON.stringify(b);
+      });
+    check('单独修改并保存：只改这个动作，其它动作的记录不变',
+      editedOk && sameOthers(editOthersAfter),
+      JSON.stringify({ kind: editKind.kind, before: beforeLog.length, after: afterSave.items.length }).slice(0, 300));
+    check('保存后卡片记录位置显示最新记录',
+      editKind.kind === 'cardio'
+        ? afterSave.chip === '已记 45 分钟'
+        : afterSave.chip === '已记 6组×12个×77.5kg',
+      afterSave.chip);
+
+    // 4) 单动作弹窗的删除按钮只删这个动作
+    const delInfo = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      card.querySelector('.mini-rec').click();
+      const del = document.querySelector('#recDel');
+      return { open: !document.querySelector('#recModal').hidden, label: del.textContent, hidden: del.hidden };
+    })()`);
+    check('单动作弹窗里删除按钮是「删除该动作记录」',
+      delInfo.open && delInfo.label === '删除该动作记录' && !delInfo.hidden, JSON.stringify(delInfo));
+    await cdp.eval(`document.querySelector('#recDel').click()`);
+    await sleep(900);
+    const singleAfterDel = await cdp.eval(`(() => {
+      const s = JSON.parse(localStorage.getItem('stronger_state_v3') || '{}');
+      const l = s.logs && s.logs[${JSON.stringify(tIso)}];
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      const b = card && card.querySelector('.mini-rec');
+      return { items: l ? l.items || [] : [], chip: b ? b.textContent.trim() : '' };
+    })()`);
+    check('删除只删这个动作，其它动作保留且卡片变回「＋记录」',
+      !singleAfterDel.items.some(r => r.id === target.id) &&
+      sameOthers(singleAfterDel.items) && singleAfterDel.chip === '＋记录',
+      JSON.stringify({ n: singleAfterDel.items.length, chip: singleAfterDel.chip }).slice(0, 200));
+
+    // 5) 用「＋记录」单独新增这个动作
+    const addInfo = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      card.querySelector('.mini-rec').click();
+      const m = document.querySelector('#recModal');
+      const rows = m ? [...m.querySelectorAll('#recList .rec-row')] : [];
+      const r0 = rows[0];
+      if (r0) {
+        if (r0.dataset.kind === 'cardio') {
+          const mm = r0.querySelector('.rec-minutes');
+          mm.value = '25'; mm.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          const s = r0.querySelector('.rec-sets'), r = r0.querySelector('.rec-reps'), w = r0.querySelector('.rec-weight');
+          w.value = '88.5'; w.dispatchEvent(new Event('input', { bubbles: true }));
+          s.value = '7'; r.value = '15';
+        }
+      }
+      const del = document.querySelector('#recDel');
+      const out = {
+        open: !!m && !m.hidden,
+        rows: rows.length,
+        kind: r0 ? r0.dataset.kind : '',
+        sub: (document.querySelector('#recSub') || {}).textContent || '',
+        delHidden: del ? del.hidden : true
+      };
+      if (out.open) document.querySelector('#recSave').click();
+      return out;
+    })()`);
+    await sleep(900);
+    const afterAdd = await cdp.eval(`(() => {
+      const s = JSON.parse(localStorage.getItem('stronger_state_v3') || '{}');
+      const l = s.logs && s.logs[${JSON.stringify(tIso)}];
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const card = col && col.querySelector('.day-drop .mini-ex[data-id="' + ${JSON.stringify(target.id)} + '"]');
+      const b = card && card.querySelector('.mini-rec');
+      return { items: l ? l.items || [] : [], chip: b ? b.textContent.trim() : '' };
+    })()`);
+    const addedTarget = afterAdd.items.find(r => r.id === target.id);
+    const addedOk = addInfo.kind === 'cardio'
+      ? (!!addedTarget && addedTarget.minutes === 25)
+      : (!!addedTarget && addedTarget.sets === 7 && addedTarget.reps === 15 && addedTarget.weight === 88.5);
+    check('点「＋记录」单独新增这个动作（单行弹窗、无删除按钮）',
+      addInfo.open && addInfo.rows === 1 && addInfo.delHidden && /只修改/.test(addInfo.sub || ''),
+      JSON.stringify(addInfo).slice(0, 200));
+    check('单独新增只影响这个动作，其它动作保持原样',
+      addedOk && sameOthers(afterAdd.items.filter(r => r.id !== target.id)),
+      JSON.stringify({
+        kind: addInfo.kind, addedTarget, addedOk,
+        othersBefore: editOthersBefore, othersAfter: afterAdd.items.filter(r => r.id !== target.id)
+      }).slice(0, 600));
+
+    // 6) 当天的「记录」按钮仍然是整天记录（多行）
+    const dayModal = await cdp.eval(`(() => {
+      const col = [...document.querySelectorAll('#weekBoard .day-col')].find(c => c.dataset.day === ${JSON.stringify(target.day)});
+      const btn = col && col.querySelector('.rec-btn');
+      if (!btn) return { ok: false };
+      btn.click();
+      const m = document.querySelector('#recModal');
+      const rows = m ? [...m.querySelectorAll('#recList .rec-row')] : [];
+      const del = document.querySelector('#recDel');
+      const out = {
+        ok: true,
+        open: !!m && !m.hidden,
+        rows: rows.length,
+        sub: (document.querySelector('#recSub') || {}).textContent || '',
+        delText: del ? del.textContent : ''
+      };
+      const cancel = m ? [...m.querySelectorAll('[data-close-rec]')].find(b => /取消/.test(b.textContent || '')) : null;
+      if (cancel) cancel.click();
+      return out;
+    })()`);
+    check('当天「记录」按钮仍是整天记录（多行 + 删除该日记录）',
+      dayModal.ok && dayModal.open && dayModal.rows >= target.count &&
+      !/只修改/.test(dayModal.sub || '') && dayModal.delText === '删除该日记录',
+      JSON.stringify(dayModal).slice(0, 200));
   } finally {
     try { await cdp.send('Browser.close'); } catch { /* ignore */ }
     try { child.kill(); } catch { /* ignore */ }

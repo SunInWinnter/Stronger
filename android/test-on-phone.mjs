@@ -7,7 +7,7 @@
  * 为什么用 logcat 断言：
  *   WebView 里的页面内容对 uiautomator 不可见（拿不到控件树），所以页面自己
  *   会把关键状态打到控制台，MainActivity 把控制台转发到 logcat（tag=Stronger）：
- *     [Stronger] ready version=0.2.9 muscles=21 exercises=1324 logs=0 backend=native
+ *     [Stronger] ready version=0.2.10 muscles=21 exercises=1324 logs=0 backend=native
  *     [Stronger] page=plan
  *   本脚本就是等这些行出现，再配合截图做人工复核。
  *
@@ -148,7 +148,7 @@ const bootLog = await waitLog(/\[Stronger\] ready version=[\d.]+ muscles=\d+/);
 const ready = /\[Stronger\] ready version=([\d.]+) muscles=(\d+) exercises=(\d+) logs=(\d+) backend=(\w+)/.exec(bootLog);
 check('网页加载完成（logcat 出现 ready）', !!ready);
 if (ready) {
-  check('版本号正确（0.2.9）', ready[1] === '0.2.9', ready[1]);
+  check('版本号正确（0.2.10）', ready[1] === '0.2.10', ready[1]);
   check('动作库 1324 个', Number(ready[3]) === 1324, ready[3]);
   check('肌肉 21 块', Number(ready[2]) === 21, ready[2]);
   check('数据后端为安卓私有目录', ready[5] === 'native', ready[5]);

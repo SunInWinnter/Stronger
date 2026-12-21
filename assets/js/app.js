@@ -11,7 +11,7 @@
 
   var DATA = { muscles: null, exercises: null, warmups: null, licenses: null };
 
-  var APP_VERSION = '0.2.9';
+  var APP_VERSION = '0.2.10';
 
   var state = {
     selected: new Set(),
@@ -1393,7 +1393,7 @@
     return null;
   }
 
-  function openRecord(iso) {
+  function openRecord(iso, singleId) {
     var d = parseDate(iso);
     if (!d) return;
     var day = dayNameOf(d);
@@ -1402,25 +1402,48 @@
     var loggedMap = {};
     if (logged) (logged.items || []).forEach(function (r) { loggedMap[r.id] = r; });
 
-    // 行 = 当天计划动作 + 曾记录过但已从计划移除的动作（保证历史不被误删）
-    var rows = planItems.map(function (it) { return { it: it, extra: false }; });
-    if (logged) {
-      (logged.items || []).forEach(function (r) {
-        var inPlan = planItems.some(function (it) { return it.id === r.id; });
-        if (!inPlan) {
-          rows.push({
-            it: { id: r.id, name: r.name, target: r.target, secondary: [] },
-            extra: true
-          });
-        }
-      });
+    // singleId：只编辑这一个动作（从计划卡片上的「已记… / ＋记录」进入）
+    var singleEx = null;
+    if (singleId) {
+      singleEx = DATA.exercises.filter(function (e) { return e.id === singleId; })[0] || null;
+      if (!singleEx) {
+        var lr = loggedMap[singleId];
+        if (lr) singleEx = { id: lr.id, name: lr.name, target: lr.target, secondary: [] };
+      }
     }
-    recCtx = { iso: iso, day: day, exists: !!logged, empty: !rows.length };
-    $('#recTitle').textContent = '记录训练 · ' + d.getFullYear() + '年' +
-      (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + day;
-    $('#recSub').textContent = rows.length
-      ? '力量动作填组数、每组个数和重量（kg），组数填 0 表示这次没做；有氧动作只填时长（整数分钟，最多 200）。'
-      : '这一天还没有安排动作；如需记录，请先把动作加入计划。';
+
+    var rows;
+    if (singleEx) {
+      // 单动作模式：只显示这一行（即使不在计划里 / 还没记录，也能单独记）
+      rows = [{ it: singleEx, extra: !planItems.some(function (it) { return it.id === singleEx.id; }) }];
+    } else {
+      // 行 = 当天计划动作 + 曾记录过但已从计划移除的动作（保证历史不被误删）
+      rows = planItems.map(function (it) { return { it: it, extra: false }; });
+      if (logged) {
+        (logged.items || []).forEach(function (r) {
+          var inPlan = planItems.some(function (it) { return it.id === r.id; });
+          if (!inPlan) {
+            rows.push({
+              it: { id: r.id, name: r.name, target: r.target, secondary: [] },
+              extra: true
+            });
+          }
+        });
+      }
+    }
+    recCtx = {
+      iso: iso, day: day, exists: !!logged, empty: !rows.length,
+      singleId: singleEx ? singleEx.id : null, singleName: singleEx ? singleEx.name : ''
+    };
+    $('#recTitle').textContent = singleEx
+      ? '记录训练 · ' + singleEx.name + ' · ' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + day
+      : '记录训练 · ' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + day;
+    $('#recSub').textContent = singleEx
+      ? '只修改「' + singleEx.name + '」这一个动作的训练记录，其他动作的记录不变。' +
+        '力量动作填组数、每组个数和重量（kg），组数填 0 表示这次没做；有氧动作只填时长（整数分钟，最多 200）。'
+      : (rows.length
+        ? '力量动作填组数、每组个数和重量（kg），组数填 0 表示这次没做；有氧动作只填时长（整数分钟，最多 200）。'
+        : '这一天还没有安排动作；如需记录，请先把动作加入计划。');
 
     var list = $('#recList');
     clear(list);
@@ -1497,7 +1520,8 @@
 
     updateRecTotal();
 
-    $('#recDel').hidden = !logged;
+    $('#recDel').textContent = singleEx ? '删除该动作记录' : '删除该日记录';
+    $('#recDel').hidden = singleEx ? !(logged && loggedMap[singleEx.id]) : !logged;
     $('#recModal').hidden = false;
     document.body.style.overflow = 'hidden';
     var first = list.querySelector('input');
@@ -1576,8 +1600,8 @@
     if (!box) return;
     var mins = 0;
     rows.forEach(function (r) { if (r.minutes > 0) mins += r.minutes; });
-    // 旧版记录里的独立有氧（类型+分钟）继续保留并计入合计
-    if (recCtx && state.logs[recCtx.iso]) mins += cardioTotal(state.logs[recCtx.iso].cardio);
+    // 旧版记录里的独立有氧（类型+分钟）继续保留并计入合计（单动作模式只算当前动作）
+    if (recCtx && !recCtx.singleId && state.logs[recCtx.iso]) mins += cardioTotal(state.logs[recCtx.iso].cardio);
     var parts = [];
     if (strength.length) {
       parts.push(strength.length + ' 个动作');
@@ -1599,10 +1623,41 @@
     // 先把上下文取出来：closeRecord() 会把 recCtx 置空
     var iso = recCtx.iso;
     var day = recCtx.day;
+    var singleId = recCtx.singleId;
+    var singleName = recCtx.singleName || '';
     var rows = readRecRows();
-    var items = rows.filter(function (r) { return r.sets > 0 || r.minutes > 0; });
     var old = state.logs[iso];
     var legacyCardio = old && Array.isArray(old.cardio) ? old.cardio : [];
+
+    if (singleId) {
+      // 单动作模式：只替换这一个动作的记录，其它动作与旧版有氧原样保留
+      var row = rows[0];
+      var valid = !!(row && (row.sets > 0 || row.minutes > 0));
+      var oldItems = (old && old.items) || [];
+      var had = oldItems.some(function (r) { return r.id === singleId; });
+      if (!valid && !had) {
+        toast('没有可保存的内容：请填组数，或给有氧动作填时长');
+        return;
+      }
+      var kept = oldItems.filter(function (r) { return r.id !== singleId; });
+      if (valid) kept.push(row);
+      if (!kept.length && !legacyCardio.length) {
+        delete state.logs[iso];
+      } else {
+        var recS = { day: day, items: kept };
+        if (legacyCardio.length) recS.cardio = legacyCardio;
+        state.logs[iso] = recS;
+      }
+      var nm = (row && row.name) || singleName;
+      persist(true);
+      closeRecord();
+      renderPlan();
+      if ($('#pageHistory').classList.contains('active')) renderHistory();
+      toast(valid ? '已保存「' + nm + '」的记录' : '已清除「' + nm + '」的记录', 'ok');
+      return;
+    }
+
+    var items = rows.filter(function (r) { return r.sets > 0 || r.minutes > 0; });
     if (!items.length && !legacyCardio.length) {
       toast('没有可保存的内容：请填组数，或给有氧动作填时长');
       return;
@@ -1628,6 +1683,28 @@
   function deleteRecord() {
     if (!recCtx) return;
     var iso = recCtx.iso;
+    var singleId = recCtx.singleId;
+    var singleName = recCtx.singleName || '';
+    if (singleId) {
+      // 单动作模式：只删这一个动作的记录
+      var old = state.logs[iso];
+      if (!old) { closeRecord(); return; }
+      var kept = (old.items || []).filter(function (r) { return r.id !== singleId; });
+      var legacy = Array.isArray(old.cardio) ? old.cardio : [];
+      if (!kept.length && !legacy.length) {
+        delete state.logs[iso];
+      } else {
+        var recD = { day: old.day, items: kept };
+        if (legacy.length) recD.cardio = legacy;
+        state.logs[iso] = recD;
+      }
+      persist(true);
+      closeRecord();
+      renderPlan();
+      if ($('#pageHistory').classList.contains('active')) renderHistory();
+      toast('已删除「' + singleName + '」的记录');
+      return;
+    }
     delete state.logs[iso];
     persist(true);
     closeRecord();
@@ -1899,6 +1976,19 @@
   }
 
   /* —— 可拖动小卡片 —— */
+  function openDetailById(id) {
+    var full = DATA.exercises.filter(function (e) { return e.id === id; })[0];
+    if (full) openModal(full);
+  }
+
+  function recSummaryText(rec) {
+    if (!rec) return '';
+    if (rec.minutes !== undefined && rec.sets === undefined) {
+      return '已记 ' + (rec.minutes || 0) + ' 分钟';
+    }
+    return '已记 ' + (rec.sets || 0) + '组×' + (rec.reps || '?') + '个×' + (rec.weight || 0) + 'kg';
+  }
+
   function miniCard(it, from) {
     var c = el('div', 'mini-ex');
     c.dataset.id = it.id;
@@ -1906,30 +1996,44 @@
     var img = el('img');
     img.loading = 'lazy';
     img.alt = it.name;
+    img.title = '查看「' + it.name + '」动作详情';
     // 计划卡片同样只显示静态首帧：否则计划页上几十个 GIF 会让窗口持续重绘
     if (it.gif) watchGif(img, it.gif);
+    img.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (justDragged) return;
+      openDetailById(it.id);
+    });
     c.appendChild(img);
 
     var info = el('div', 'mini-ex-info');
     info.appendChild(el('div', 'mini-ex-name', it.name));
-    var logged = '';
+    info.appendChild(el('div', 'mini-ex-sub', it.levelZh + ' · ' + it.mechanicZh));
+    c.appendChild(info);
+
+    // 卡片底部整行的「已记… / ＋记录」：点它单独记录/修改这个动作（不影响当天其它动作）
     if (from !== 'pool') {
+      var dayIso = null;
       var days = weekDates();
       for (var i = 0; i < days.length; i++) {
-        if (days[i].day === from) {
-          var log = state.logs[days[i].iso];
-          if (log) {
-            var rec = (log.items || []).filter(function (r) { return r.id === it.id; })[0];
-            if (rec) logged = rec.minutes > 0
-              ? ' · 已记 ' + rec.minutes + ' 分钟'
-              : ' · 已记 ' + rec.sets + '组×' + (rec.reps || '?') + '个×' + rec.weight + 'kg';
-          }
-          break;
-        }
+        if (days[i].day === from) { dayIso = days[i].iso; break; }
       }
+      var log = dayIso ? state.logs[dayIso] : null;
+      var rec = null;
+      if (log) rec = (log.items || []).filter(function (r) { return r.id === it.id; })[0] || null;
+
+      var recBtn = el('button', 'mini-rec' + (rec ? ' on' : ''), rec ? recSummaryText(rec) : '＋记录');
+      recBtn.type = 'button';
+      recBtn.title = rec
+        ? '单独修改「' + it.name + '」的训练记录'
+        : '单独记录「' + it.name + '」';
+      recBtn.setAttribute('aria-label', recBtn.title);
+      recBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (dayIso) openRecord(dayIso, it.id);
+      });
+      c.appendChild(recBtn);
     }
-    info.appendChild(el('div', 'mini-ex-sub', it.levelZh + ' · ' + it.mechanicZh + logged));
-    c.appendChild(info);
 
     var mv = el('button', 'mini-ex-move', '⇄');
     mv.type = 'button';
@@ -1952,8 +2056,7 @@
 
     c.addEventListener('click', function () {
       if (justDragged) return;
-      var full = DATA.exercises.filter(function (e) { return e.id === it.id; })[0];
-      if (full) openModal(full);
+      openDetailById(it.id);
     });
 
     bindCardDrag(c, it, from);

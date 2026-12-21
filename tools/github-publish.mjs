@@ -96,6 +96,7 @@ async function publishCode() {
   // 先读取远端现有 tree：内容没变的文件直接复用 blob sha，只上传改动/新增的文件
   // （GitHub 对 git/blobs 这类写请求有二级限流，全量重传 1400+ 个 blob 会 403）
   const remoteBlobs = new Map();
+  let remoteTreeSha = null;
   try {
     const refNow = await api('GET', `${API}/repos/${OWNER}/${REPO}/git/ref/heads/main`);
     if (refNow.ok && refNow.json && refNow.json.object) {
@@ -103,6 +104,7 @@ async function publishCode() {
       if (commitNow.ok && commitNow.json && commitNow.json.tree) {
         const tr = await api('GET', `${API}/repos/${OWNER}/${REPO}/git/trees/${commitNow.json.tree.sha}?recursive=1`, undefined, { timeoutMs: 180000 });
         if (tr.ok && tr.json && Array.isArray(tr.json.tree)) {
+          remoteTreeSha = commitNow.json.tree.sha;
           for (const e of tr.json.tree) if (e.type === 'blob') remoteBlobs.set(e.path, e.sha);
         }
       }
@@ -147,9 +149,30 @@ async function publishCode() {
   await Promise.all(Array.from({ length: 3 }, worker));
   console.log(`[code] blob 处理完成：上传 ${uploaded} 个，复用 ${reused} 个`);
 
-  // 2) 建 tree（不带 base_tree：整棵树就是本次提交的内容）
+  // 2) 建 tree
+  //    远端已有 tree 时用 base_tree + 只提交改动/新增/删除的条目（请求体很小，避免大 tree 超时）；
+  //    读取远端失败时才退回「整棵树」。
   console.log('[code] 创建 tree…');
-  const tree = await api('POST', `${API}/repos/${OWNER}/${REPO}/git/trees`, { tree: entries }, { timeoutMs: 300000 });
+  let tree;
+  if (remoteTreeSha) {
+    const localPaths = new Set(entries.map((e) => e.path));
+    const delEntries = [];
+    for (const p of remoteBlobs.keys()) {
+      if (!localPaths.has(p)) delEntries.push({ path: p, mode: '100644', type: 'blob', sha: null });
+    }
+    const changed = entries.filter((e) => remoteBlobs.get(e.path) !== e.sha);
+    const patch = changed.concat(delEntries);
+    console.log(`[code] 增量 tree：改动/新增 ${changed.length}，删除 ${delEntries.length}`);
+    if (!patch.length) {
+      tree = { ok: true, json: { sha: remoteTreeSha } };
+      console.log('[code] 内容与远端一致，复用 tree = ' + remoteTreeSha);
+    } else {
+      tree = await api('POST', `${API}/repos/${OWNER}/${REPO}/git/trees`,
+        { base_tree: remoteTreeSha, tree: patch }, { timeoutMs: 300000 });
+    }
+  } else {
+    tree = await api('POST', `${API}/repos/${OWNER}/${REPO}/git/trees`, { tree: entries }, { timeoutMs: 300000 });
+  }
   if (!tree.ok) { console.error(tree); throw new Error('创建 tree 失败'); }
   console.log('[code] tree = ' + tree.json.sha);
 
